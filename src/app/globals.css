@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans Thai Variable", sans-serif;
+  /* ใหญ่กว่าค่าปกติของ Tailwind เล็กน้อย ให้อ่านบนมือถือกลางแจ้งได้ง่าย */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --color-paper: #f5f6f8;
+  --color-ink: #17212d;
+  --color-muted: #586a80;
+  --color-line: #e1e6ec;
+  --color-brand: #2458a6;
+  --color-brand-dark: #1c4685;
+  --color-wash: #e6eefa;
+  --color-accent: #bcd6f7; /* สีอ่อนที่วางบนพื้น brand */
+  --shadow-soft: 0 1px 2px rgb(23 33 45 / 0.05), 0 6px 20px rgb(23 33 45 / 0.06);
+  --color-good: #24694a;
+  --color-warn: #8a5a0b;
+  --color-bad: #a83232;
+}
+
+/* หน้าต่างเตี้ย เช่นโน้ตบุ๊ก 1366x768: ย่อแถบซ้ายให้เห็นเมนูครบโดยไม่ต้องเลื่อน */
+@custom-variant short (@media (max-height: 43rem));
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  text-wrap: pretty; /* ไม่เหลือคำเดียวในบรรทัดสุดท้าย */
+}
+
+/* หัวข้อที่ยาวเกินบรรทัด แบ่งสองบรรทัดให้ยาวใกล้กัน ชื่อแปลงจะได้ไม่ถูกตัดกลางคำ */
+@layer base {
+  h1, h2 {
+    text-wrap: balance;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* แถบเมนูพื้นสี brand: กรอบโฟกัสสีเดิมจะมองไม่เห็น */
+.on-brand :focus-visible {
+  outline-color: white;
+}
+.on-brand dialog :focus-visible {
+  outline-color: var(--color-brand);
+}
+
+@layer components {
+  .field {
+    @apply min-h-12 w-full rounded-2xl border border-[#94a3b5] bg-white px-4 text-base;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-plain {
+    @apply border border-line bg-white text-ink hover:bg-wash;
+  }
+  .btn-danger {
+    @apply border border-line bg-white text-bad hover:bg-red-50;
+  }
+  /* ปุ่มเล็กในตารางและรายการ */
+  .compact > .btn {
+    @apply min-h-9 px-3.5 text-sm;
+  }
+  /* หน้าต่าง: มือถือเลื่อนขึ้นจากขอบล่าง คอมอยู่กลางจอ */
+  .sheet {
+    @apply mt-auto mb-0 max-h-[88dvh] w-full max-w-none overflow-y-auto rounded-t-[1.9rem] bg-white p-0 text-ink backdrop:bg-ink/50 md:m-auto md:max-w-lg md:rounded-3xl;
+  }
+  .rail {
+    @apply flex snap-x gap-3 overflow-x-auto;
+    scrollbar-width: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
