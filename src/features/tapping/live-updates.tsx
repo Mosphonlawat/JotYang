@@ -9,7 +9,7 @@ const EVERY = 5000;
 export function LiveUpdates({ version }: { version: string }) {
   const router = useRouter();
   useEffect(() => {
-    if (!version) return; // ยังไม่ได้รันไฟล์ SQL 008
+    if (!version) return; // ไม่มีเลขให้เทียบ
     const check = async () => {
       if (document.visibilityState !== "visible") return; // ปิดจอหรืออยู่แอปอื่น ไม่ใช้เน็ต
       try {

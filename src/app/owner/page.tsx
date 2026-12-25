@@ -1,6 +1,6 @@
 import { ArrowRight, ChevronRight, QrCode, Scale } from "lucide-react";
-import Link from "next/link";
 import { HomeHero } from "@/components/home-hero";
+import Link from "@/components/link";
 import { Badge, Card, Empty, PageHeader } from "@/components/ui";
 import { productLabel, slipLabel, tappingLabel } from "@/config/labels";
 import { DueList } from "@/features/fertilizer/due-list";
@@ -11,7 +11,7 @@ import { getPendingSlips, getRecentSlips } from "@/features/slips/queries";
 import { SlipTable } from "@/features/slips/slip-table";
 import { AcidReminder, REMIND_DAYS } from "@/features/tapping/acid-reminder";
 import { LiveUpdates } from "@/features/tapping/live-updates";
-import { getCalendarVersion, getTappingDays, getTappingLog, hasSharedCalendar } from "@/features/tapping/queries";
+import { getCalendarVersion, getTappingDays, getTappingLog } from "@/features/tapping/queries";
 import { RecentActivity } from "@/features/tapping/recent-activity";
 import { TapToday } from "@/features/tapping/tap-today";
 import { DayOutlook } from "@/features/weather/day-outlook";
@@ -42,10 +42,9 @@ export default async function OwnerHome() {
   const [profile, version, plots, report, pending] = await Promise.all([
     requireRole("owner"), getCalendarVersion(), getPlots(), getMonthlyReport(Number(now.slice(0, 4))), getPendingSlips(),
   ]);
-  const shared = hasSharedCalendar(plots);
   const forecasts = getForecasts(plots); // ไม่ await พยากรณ์ขึ้นตามมาทีหลัง
   const [recent, days, due, log] = await Promise.all([
-    slips, getTappingDays(plots, addDays(now, -REMIND_DAYS), addDays(now, 9)), getDueFertilizer(plots), shared ? getTappingLog(4) : [],
+    slips, getTappingDays(plots, addDays(now, -REMIND_DAYS), addDays(now, 9)), getDueFertilizer(plots), plots.length ? getTappingLog(4) : [],
   ]);
   const m = report.find((r) => r.month === Number(now.slice(5, 7)));
   const money = m && ([["รายรับ", m.income], ["ค่าจ้างคนกรีด", m.wages], ["รายจ่าย", m.expense]] as const);
@@ -66,7 +65,7 @@ export default async function OwnerHome() {
       <HomeHero name={profile.full_name} />
       <div className="space-y-4">
         <PageHeader title="หน้าหลัก" />
-        {shared && <TapToday role="owner" plots={plots} days={days} forecasts={forecasts} />}
+        {plots.length > 0 && <TapToday role="owner" plots={plots} days={days} forecasts={forecasts} />}
         <NextTapCard role="owner" plots={plots} days={days} />
         <AcidReminder days={days} />
         <DueList role="owner" due={due} />

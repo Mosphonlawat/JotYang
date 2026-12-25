@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { getUsers } from "@/features/admin/queries";
 import { getAgreements } from "@/features/agreements/queries";

@@ -4,11 +4,13 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Role } from "@/types";
 
+// คนที่ล็อกอินอยู่ อ่านจากคุกกี้ที่ตรวจลายเซ็นแล้ว ไม่ต้องถามฐานข้อมูล
+export const getUserId = cache(async () => (await (await createClient()).auth.getClaims()).data?.claims.sub);
+
 export const getProfile = cache(async (): Promise<Profile | null> => {
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) return null;
-  const { data, error } = await supabase.from("profiles").select("*").eq("id", auth.claims.sub).maybeSingle();
+  const id = await getUserId();
+  if (!id) return null;
+  const { data, error } = await (await createClient()).from("profiles").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(`อ่านโปรไฟล์ไม่ได้: ${error.message}`);
   return data;
 });

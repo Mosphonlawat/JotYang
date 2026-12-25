@@ -123,7 +123,7 @@ export function TapCalendar({ role, me, now, month, start, entries, plots, weath
 
         <div className="space-y-4">
           <Card title={thaiLongDate(date)} className="hidden space-y-4 xl:block">{plotName}{editor}</Card>
-          {role === "owner" && plot.cycle !== undefined && <CycleForm key={plot.id} plotId={plot.id} plotName={plot.name} cycle={plot.cycle} now={now} />}
+          {role === "owner" && <CycleForm key={plot.id} plotId={plot.id} plotName={plot.name} cycle={plot.cycle} now={now} />}
           {children}
         </div>
 

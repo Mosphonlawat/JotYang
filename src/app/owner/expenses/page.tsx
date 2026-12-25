@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import Link from "@/components/link";
 import { SheetButton } from "@/components/sheet-button";
 import { Card, Empty, Figures, Fold, MonthPicker, PageHeader } from "@/components/ui";
 import { productLabel } from "@/config/labels";

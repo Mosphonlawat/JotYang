@@ -9,7 +9,7 @@ import { monthInfo, today } from "@/lib/format";
 import { cycleOf } from "./cycle";
 import type { CalendarPlot } from "./day-editor";
 import { LiveUpdates } from "./live-updates";
-import { getCalendarVersion, getPlotPeople, getShifts, getTappingDays, hasSharedCalendar } from "./queries";
+import { getCalendarVersion, getPlotPeople, getShifts, getTappingDays } from "./queries";
 import { TapCalendar } from "./tap-calendar";
 
 export async function TappingView({ role, search }: { role: "owner" | "tapper"; search: Record<string, string | undefined> }) {
@@ -30,18 +30,16 @@ export async function TappingView({ role, search }: { role: "owner" | "tapper"; 
     );
   }
 
-  const shared = hasSharedCalendar(shown);
   const [entries, nextDay, shifts, people, forecasts] = await Promise.all([
     getTappingDays(shown, m.first, m.last), soon.startsWith(m.month) ? [] : getTappingDays(myPlots, soon, soon),
-    shared ? getShifts() : [], shared ? getPlotPeople() : [], getForecasts(myPlots),
+    getShifts(), getPlotPeople(), getForecasts(myPlots),
   ]);
   const agreementOf = (plotId: string, status: "active" | "ended") => agreements.find((a) => a.plot_id === plotId && a.status === status);
   const calendarPlots = shown.map((p): CalendarPlot => ({
     id: p.id,
     name: p.name,
-    // ถ้ายังไม่ได้รันไฟล์ 007 หรือ 008 จะไม่มีช่องเหล่านี้ หน้าต่างจดจะบอกให้ไปรันก่อน
-    ...("product" in p && { product: p.product }),
-    ...("cycle_tap" in p && { cycle: cycleOf(p) }),
+    product: p.product,
+    cycle: cycleOf(p),
     shifted: shifts.filter((s) => s.plot_id === p.id).map((s) => s.tap_date),
     people: people.filter((x) => x.plot_id === p.id),
     editableFrom: (role === "tapper" && agreementOf(p.id, "active")?.start_date) || null,

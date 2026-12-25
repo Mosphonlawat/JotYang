@@ -19,8 +19,8 @@ import { cycleDays, nextTapDays, type Cycle } from "./cycle";
 export type CalendarPlot = {
   id: string;
   name: string;
-  product?: ProductType | null; // ไม่มีช่องนี้ = ยังไม่ได้รันไฟล์ SQL 007
-  cycle?: Cycle | null; // ไม่มีช่องนี้ = ยังไม่ได้รันไฟล์ SQL 008
+  product: ProductType | null;
+  cycle: Cycle | null;
   shifted: string[]; // วันที่งดแล้วเลื่อนรอบ
   people: PlotPerson[];
   editableFrom: string | null; // คนกรีดจดได้ตั้งแต่วันที่เริ่มงาน ว่าง = จดได้ทุกวัน
@@ -60,10 +60,6 @@ export function DayEditor({ role, me, now, date, plot, entry, weather }: Props) 
     startTransition(() => run({ key, action, fields }));
   };
 
-  if (!("product" in plot) || !("cycle" in plot)) {
-    const files = "product" in plot ? ["008_shared_calendar.sql"] : ["007_tapping_calendar.sql", "008_shared_calendar.sql"];
-    return <p className="rounded-2xl bg-paper p-4">ฐานข้อมูลยังไม่อัปเดต เปิด SQL Editor ของ Supabase แล้วรันไฟล์ <strong className="wrap-anywhere">{files.join(" แล้วตามด้วย ")}</strong> จึงจะจดจากปฏิทินได้</p>;
-  }
   const message = (
     <div role="status" className="empty:hidden">
       {!pending && state.error && <p className="font-semibold text-bad">{state.error}</p>}

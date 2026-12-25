@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Card } from "@/components/ui";
 import { dayMonth, whenText } from "@/lib/format";
 import type { TappingLog } from "@/types";

@@ -1,6 +1,6 @@
 import { BellRing, Check, ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import Link from "@/components/link";
 import { Card } from "@/components/ui";
 import { productLabel, skipReasonLabel } from "@/config/labels";
 import { DayOutlook } from "@/features/weather/day-outlook";

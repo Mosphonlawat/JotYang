@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { Suspense } from "react";
+import Link from "@/components/link";
 import { Card } from "@/components/ui";
 import { tappingLabel } from "@/config/labels";
 import { thaiDate, today } from "@/lib/format";

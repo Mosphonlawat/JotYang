@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Dotted, Empty, Fold, PageHeader } from "@/components/ui";
 import { productLabel } from "@/config/labels";
 import { PlotForm } from "@/features/plots/plot-form";

@@ -6,7 +6,7 @@ export type Cycle = { start: string; end: string | null; tap: number; rest: numb
 export type Shift = { plot_id: string; tap_date: string };
 
 export const cycleOf = (p: Plot): Cycle | null =>
-  p.cycle_start && p.cycle_tap ? { start: p.cycle_start, end: p.cycle_end ?? null, tap: p.cycle_tap, rest: p.cycle_rest ?? 0 } : null;
+  p.cycle_start && p.cycle_tap ? { start: p.cycle_start, end: p.cycle_end, tap: p.cycle_tap, rest: p.cycle_rest ?? 0 } : null;
 
 export const cycleText = ({ tap, rest }: Pick<Cycle, "tap" | "rest">) => (rest ? `กรีด\u00a0${tap}\u00a0วัน เว้น\u00a0${rest}\u00a0วัน` : "กรีดทุกวัน");
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Card, Fold, PageHeader } from "@/components/ui";
 import { AgreementForm } from "@/features/agreements/agreement-form";
 import { InviteCard } from "@/features/invites/invite-card";

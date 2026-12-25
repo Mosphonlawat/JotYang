@@ -1,5 +1,5 @@
 import { ChevronRight, Sprout } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { thaiDate, today } from "@/lib/format";
 import type { DueFertilizer } from "./queries";
 

@@ -79,6 +79,23 @@ body {
     @apply flex snap-x gap-3 overflow-x-auto;
     scrollbar-width: none;
   }
+  /* กดลิงก์แล้วรอหน้าใหม่ (components/link.tsx): ลิงก์จางลงทันที รอเกิน 0.1 วินาทีมีแถบวิ่งบนสุด */
+  a:has(> [data-waiting]) {
+    @apply opacity-55;
+  }
+  html:has([data-waiting])::after {
+    @apply fixed inset-x-0 top-0 z-50 h-1 origin-left bg-brand content-[''];
+    animation: waiting 4s 0.1s cubic-bezier(0, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes waiting {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
 }
 
 @media print {

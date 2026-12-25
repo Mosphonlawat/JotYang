@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { AppShell } from "@/components/app-shell";
+import Link from "@/components/link";
 import { Card, PageHeader } from "@/components/ui";
 import { signOut } from "@/features/auth/actions";
 import { acceptInvite } from "@/features/invites/actions";

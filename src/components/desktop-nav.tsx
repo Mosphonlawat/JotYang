@@ -1,10 +1,10 @@
 "use client";
 
 import { LogOut, Plus } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AddButton } from "@/components/add-button";
 import { Avatar } from "@/components/avatar";
+import Link from "@/components/link";
 import { LogoMark, Wordmark } from "@/components/logo";
 import { isActive, menus } from "@/components/menus";
 import { roleLabel } from "@/config/labels";
@@ -27,7 +27,7 @@ export function DesktopNav({ profile }: { profile: Profile }) {
           const active = isActive(path, href, profile.role);
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-11 items-center gap-3 rounded-l-full px-4 short:min-h-9.5 ${active ? "bg-paper font-bold text-brand" : "text-white/85 hover:bg-white/10"}`}>
+              className={`relative flex min-h-11 items-center gap-3 rounded-l-full px-4 short:min-h-9.5 ${active ? "bg-paper font-bold text-brand" : "text-white/85 hover:bg-white/10 has-data-waiting:bg-white/20 has-data-waiting:text-white has-data-waiting:opacity-100"}`}>
               {active && <><Corner className="-top-4.5" /><Corner className="-bottom-4.5 -scale-y-100" /></>}
               <Icon size={21} aria-hidden />{label}
             </Link>

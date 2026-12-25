@@ -1,4 +1,6 @@
 import "server-only";
+import { getUserId } from "@/lib/auth";
+import { remember } from "@/lib/memo";
 import type { Bucket } from "@/lib/photo";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,11 +30,13 @@ export async function allRows<T>(page: (db: Db, from: number) => PromiseLike<Res
   }
 }
 
-// รูปเป็นไฟล์ส่วนตัว ต้องขอลิงก์ชั่วคราว (1 ชั่วโมง) ทุกครั้งที่แสดง
+// รูปเป็นไฟล์ส่วนตัว ต้องขอลิงก์ชั่วคราว (2 ชั่วโมง) จำไว้ให้คนเดิมใช้ซ้ำ 1 ชั่วโมง หน้าไม่ต้องรอขอใหม่ และมือถือไม่ต้องโหลดรูปเดิมซ้ำ
 export async function photoUrls(bucket: Bucket, paths: string[]) {
   if (!paths.length) return new Map<string | null, string | null>();
-  const { data } = await (await createClient()).storage.from(bucket).createSignedUrls(paths, 3600);
-  return new Map(data?.map((d) => [d.path, d.signedUrl]));
+  return remember(`${await getUserId()} ${bucket} ${paths}`, async () => {
+    const { data } = await (await createClient()).storage.from(bucket).createSignedUrls(paths, 7200);
+    return new Map(data?.map((d) => [d.path, d.signedUrl]));
+  }, (urls) => (urls.size && [...urls.values()].every(Boolean) ? 3_600_000 : 0));
 }
 
 // รายการที่แนบได้หลายรูป (ไม่มี photo_paths เลย = ยังไม่ได้รันไฟล์ SQL ที่เพิ่มช่องนี้)

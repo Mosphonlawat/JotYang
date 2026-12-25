@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Card, Empty, MonthPicker, PageHeader } from "@/components/ui";
 import { HistoryList } from "@/features/admin/history-list";
 import { getHistory, HISTORY_LIMIT } from "@/features/admin/queries";

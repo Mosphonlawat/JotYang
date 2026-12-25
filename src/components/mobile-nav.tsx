@@ -1,11 +1,11 @@
 "use client";
 
 import { LogOut, Menu, Plus, UserRound, X } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { AddButton } from "@/components/add-button";
 import { Avatar } from "@/components/avatar";
+import Link from "@/components/link";
 import { Wordmark } from "@/components/logo";
 import { isActive, menus } from "@/components/menus";
 import { roleLabel } from "@/config/labels";
@@ -34,7 +34,7 @@ export function MobileTopBar({ profile }: { profile: Profile }) {
         <div className="mx-auto max-w-xl px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <span className="mx-auto mb-3 block h-1.25 w-11 rounded-full bg-[#cfd6de]" aria-hidden />
           <div className="mb-3 flex items-center gap-3">
-            <Link href="/profile" onClick={close} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl leading-tight">
+            <Link href="/profile" className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl leading-tight">
               <Avatar name={profile.full_name} avatar={profile.avatar} />
               <span className="min-w-0">
                 <span className="block truncate font-bold">{profile.full_name}</span>
@@ -48,7 +48,7 @@ export function MobileTopBar({ profile }: { profile: Profile }) {
             {more.map(({ href, label, icon: Icon }) => {
               const active = isActive(path, href, profile.role);
               return (
-                <Link key={href} href={href} onClick={close} aria-current={active ? "page" : undefined} className="flex h-15 items-center gap-3.5 font-semibold">
+                <Link key={href} href={href} aria-current={active ? "page" : undefined} className="flex h-15 items-center gap-3.5 font-semibold">
                   <span className={`flex size-10 items-center justify-center rounded-full ${active ? "bg-brand text-white" : "bg-wash text-brand"}`}><Icon size={21} aria-hidden /></span>
                   {label}
                 </Link>
@@ -75,7 +75,7 @@ export function MobileTabBar({ profile }: { profile: Profile }) {
           const active = isActive(path, href, profile.role);
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}
-              className={`flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-px rounded-full text-xs leading-snug font-semibold whitespace-nowrap max-[359px]:text-[0.75rem] ${active ? "bg-brand text-white" : "text-muted"}`}>
+              className={`flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-px rounded-full text-xs leading-snug font-semibold whitespace-nowrap max-[359px]:text-[0.75rem] ${active ? "bg-brand text-white" : "text-muted has-data-waiting:bg-wash has-data-waiting:text-brand has-data-waiting:opacity-100"}`}>
               <Icon size={23} className={active ? "text-accent" : ""} aria-hidden />{short ?? label}
             </Link>
           );

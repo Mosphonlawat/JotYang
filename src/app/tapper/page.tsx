@@ -1,7 +1,7 @@
 import { QrCode } from "lucide-react";
-import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { HomeHero } from "@/components/home-hero";
+import Link from "@/components/link";
 import { PhotoButton } from "@/components/photo-button";
 import { Badge, Card, Dotted, Empty, PageHeader } from "@/components/ui";
 import { skipReasonLabel, tappingLabel } from "@/config/labels";
@@ -15,7 +15,7 @@ import { getPayrolls } from "@/features/payroll/queries";
 import { getPlots } from "@/features/plots/queries";
 import { AcidReminder, REMIND_DAYS } from "@/features/tapping/acid-reminder";
 import { LiveUpdates } from "@/features/tapping/live-updates";
-import { getCalendarVersion, getTappingDays, getTappingLog, hasSharedCalendar } from "@/features/tapping/queries";
+import { getCalendarVersion, getTappingDays, getTappingLog } from "@/features/tapping/queries";
 import { RecentActivity } from "@/features/tapping/recent-activity";
 import { TapToday } from "@/features/tapping/tap-today";
 import { DayOutlook } from "@/features/weather/day-outlook";
@@ -33,10 +33,9 @@ export default async function TapperHome({ searchParams }: Search) {
     requireRole("tapper"), getCalendarVersion(), getAgreements(), getPayrolls(), getPlots(),
   ]);
   const myPlots = workPlots("tapper", plots, agreements);
-  const shared = hasSharedCalendar(myPlots);
   const forecasts = getForecasts(myPlots); // ไม่ await พยากรณ์ขึ้นตามมาทีหลัง
   const [recent, due, log, toReceive] = await Promise.all([
-    getTappingDays(myPlots, addDays(now, -REMIND_DAYS), addDays(now, 6)), getDueFertilizer(myPlots), shared ? getTappingLog(4) : [],
+    getTappingDays(myPlots, addDays(now, -REMIND_DAYS), addDays(now, 6)), getDueFertilizer(myPlots), myPlots.length ? getTappingLog(4) : [],
     withPhotos("payroll", payrolls.filter((p) => p.status === "paid" && p.agreement.status === "active")),
   ]);
   const days = recent.filter((d) => d.tap_date >= now);
@@ -79,7 +78,7 @@ export default async function TapperHome({ searchParams }: Search) {
             <ActionForm action={receivePayroll} submit="ได้รับเงินแล้ว" hidden={{ id: p.id }} confirm="ยืนยันว่าได้รับเงินครบแล้ว?" />
           </Card>
         ))}
-        {shared && <TapToday role="tapper" plots={myPlots} days={mine} forecasts={forecasts} />}
+        {myPlots.length > 0 && <TapToday role="tapper" plots={myPlots} days={mine} forecasts={forecasts} />}
         <NextTapCard role="tapper" plots={myPlots} days={recent} />
         <AcidReminder days={mine} />
         <DueList role="tapper" due={due} />

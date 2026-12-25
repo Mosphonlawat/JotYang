@@ -47,12 +47,12 @@ export type Plot = {
   latitude: number | null;
   longitude: number | null;
   location_name: string | null;
-  product?: ProductType | null; // ประเภทยางของแปลง (ไม่มีช่องนี้เลย = ยังไม่ได้รันไฟล์ SQL 007)
-  // รอบกรีด เช่น กรีด 2 เว้น 1 (ไม่มีช่องนี้เลย = ยังไม่ได้รันไฟล์ SQL 008)
-  cycle_start?: string | null;
-  cycle_end?: string | null; // ว่าง = วางต่อไปเรื่อย ๆ
-  cycle_tap?: number | null;
-  cycle_rest?: number | null;
+  product: ProductType | null; // ประเภทยางของแปลง
+  // รอบกรีด เช่น กรีด 2 เว้น 1
+  cycle_start: string | null;
+  cycle_end: string | null; // ว่าง = วางต่อไปเรื่อย ๆ
+  cycle_tap: number | null;
+  cycle_rest: number | null;
 };
 
 // phone ว่าง = บัญชีนั้นถูกลบไปแล้ว เหลือแต่ชื่อ
