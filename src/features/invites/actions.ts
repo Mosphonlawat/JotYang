@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { inviteSchema } from "@/features/agreements/schema";
+import { tellAgreement } from "@/features/push/events";
 import { action, rpc, type ActionState } from "@/lib/action";
 import { readCode } from "@/lib/invite-code";
 
@@ -17,6 +18,6 @@ export async function openInvite(_: ActionState, form: FormData): Promise<Action
 }
 
 export async function acceptInvite(_: ActionState, form: FormData) {
-  const result = await rpc("accept_invite", { p_code: form.get("code") }, "");
+  const result = await tellAgreement(await rpc("accept_invite", { p_code: form.get("code") }, ""), "join");
   return result.error ? result : redirect("/tapper?joined=1");
 }

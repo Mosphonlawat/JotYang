@@ -34,5 +34,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|.*\\.(?:ico|svg|png|jpg|jpeg|webp)$).*)"],
+  // api/evening ตรวจรหัสของตัวเอง, sw.js กับ manifest เบราว์เซอร์โหลดเองโดยไม่มีคนล็อกอิน
+  matcher: ["/((?!_next/static|_next/image|api/evening$|sw\\.js$|manifest\\.webmanifest$|.*\\.(?:ico|svg|png|jpg|jpeg|webp)$).*)"],
 };

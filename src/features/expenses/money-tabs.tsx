@@ -1,27 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { Fragment, useState } from "react";
 
-type Side = { label: string; total: string; content: React.ReactNode };
+const sides = {
+  in: { label: "เงินเข้า", icon: ArrowDownLeft, fill: "bg-brand text-white", frame: "border-brand" },
+  out: { label: "เงินออก", icon: ArrowUpRight, fill: "bg-out text-white", frame: "border-out" },
+};
+export type Side = keyof typeof sides;
 
-// คอมเห็นรายรับกับรายจ่ายคู่กัน มือถือสลับดูทีละฝั่ง
-export function MoneyTabs({ start, income, expense }: { start: "income" | "expense"; income: Side; expense: Side }) {
+// มือถือสลับดูทีละฝั่ง คอมเห็นเงินเข้ากับเงินออกคู่กัน
+export function MoneyTabs({ start, ...content }: { start: Side } & Record<Side, React.ReactNode>) {
   const [tab, setTab] = useState(start);
-  const sides = [["income", income], ["expense", expense]] as const;
+  const head = "row-start-1 h-16 items-center justify-center gap-2.5 rounded-t-3xl text-lg font-semibold";
   return (
-    <>
-      <div role="group" aria-label="เลือกรายรับหรือรายจ่าย" className="grid grid-cols-2 gap-1 card p-1.5 lg:hidden">
-        {sides.map(([key, side]) => (
-          <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}
-            className={`min-h-14 rounded-[1.2rem] px-2 leading-snug ${tab === key ? "bg-brand text-white" : "text-muted"}`}>
-            <span className="block font-semibold">{side.label}</span>
-            <span className="block text-sm tabular-nums">{side.total}</span>
-          </button>
-        ))}
-      </div>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        {sides.map(([key, side]) => <div key={key} className={`min-w-0 space-y-4 ${tab === key ? "" : "max-lg:hidden"}`}>{side.content}</div>)}
-      </div>
-    </>
+    <div className="grid grid-cols-2 gap-x-1.5 lg:gap-x-6">
+      {(["in", "out"] as const).map((key) => {
+        const { label, icon: Icon, fill, frame } = sides[key], title = <><Icon size={22} aria-hidden />{label}</>;
+        return (
+          <Fragment key={key}>
+            <button type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`flex lg:hidden ${head} ${tab === key ? fill : "bg-tile text-muted"}`}>{title}</button>
+            <h2 className={`hidden lg:flex ${head} ${fill}`}>{title}</h2>
+            <section aria-label={label} className={`row-start-2 min-w-0 rounded-b-3xl border-2 p-3.5 max-lg:col-span-2 lg:p-5 ${frame} ${tab === key ? "" : "max-lg:hidden"}`}>{content[key]}</section>
+          </Fragment>
+        );
+      })}
+    </div>
   );
 }

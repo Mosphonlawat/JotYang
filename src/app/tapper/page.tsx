@@ -13,6 +13,8 @@ import { getDueFertilizer } from "@/features/fertilizer/queries";
 import { receivePayroll } from "@/features/payroll/actions";
 import { getOwed, getPayrolls } from "@/features/payroll/queries";
 import { getPlots } from "@/features/plots/queries";
+import { publicKey } from "@/features/push/crypto";
+import { PushInvite } from "@/features/push/push-card";
 import { countDates } from "@/features/reports/summary";
 import { AcidReminder, REMIND_DAYS } from "@/features/tapping/acid-reminder";
 import { LiveUpdates } from "@/features/tapping/live-updates";
@@ -37,7 +39,7 @@ export default async function TapperHome({ searchParams }: Search) {
     // อ่านหลังได้เลขเวอร์ชัน ถ้าอีกฝ่ายจดระหว่างนั้น รอบถัดไปจะรู้ว่าต้องโหลดใหม่
     version.then(() => getTappingDays(plotList, from, addDays(now, 6))), version.then(() => getTappingLog(4)),
   ]);
-  const forecasts = getForecasts(plots); // ไม่ await พยากรณ์ขึ้นตามมาทีหลัง
+  const forecasts = getForecasts(plots), pushKey = publicKey(); // ไม่ await พยากรณ์ขึ้นตามมาทีหลัง
   const days = recent.filter((d) => d.tap_date >= now);
   const pending = agreements.filter((a) => a.status === "pending");
   const active = agreements.filter((a) => a.status === "active");
@@ -88,10 +90,11 @@ export default async function TapperHome({ searchParams }: Search) {
         <div className="space-y-3.5">
           {agreements.length > 0 && (
             <div className="grid grid-cols-2 gap-3.5">
-              <Tile href="/tapper/income" icon={Wallet} label="ค่าจ้าง" value={whole(owed)} unit="บาท" sub="รอจ่าย" />
-              <Tile href="/tapper/tapping" icon={CalendarDays} label="กรีดแล้ว" value={String(countDates(worked))} unit="วัน" sub="เดือนนี้" />
+              <Tile href="/tapper/income" icon={Wallet} tone="amber" due={owed > 0} label="ค่าจ้าง" value={whole(owed)} unit="บาท" sub={owed > 0 ? "รอจ่าย" : "ไม่มีค้างจ่าย"} />
+              <Tile href="/tapper/tapping" icon={CalendarDays} tone="slate" label="กรีดแล้ว" value={String(countDates(worked))} unit="วัน" sub="เดือนนี้" />
             </div>
           )}
+          {active.length > 0 && pushKey && <PushInvite publicKey={pushKey} />}
           <RecentActivity role="tapper" me={profile.id} log={log} />
           <Card title="ตารางกรีด 7 วันนี้">
             {!days.length && <Empty>ยังไม่มีตารางกรีดใน 7 วันนี้</Empty>}

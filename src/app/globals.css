@@ -7,16 +7,23 @@
   --text-sm: 1rem;
   --text-base: 1.0625rem;
   --color-paper: #fff;
-  --color-tile: #edf5f0; /* การ์ดและแถบเมนู */
-  --color-wash: #dcf0e3; /* เน้นเบา ๆ และตอนชี้เมาส์ */
-  --color-line: #cfdfd5;
+  --color-tile: #f0f3f1; /* การ์ดและแถบเมนู */
+  --color-wash: #dff1e6; /* เน้นเบา ๆ และตอนชี้เมาส์ */
+  --color-line: #d3ddd7;
   --color-edge: #728c7e; /* ขอบช่องกรอก */
   --color-ink: #17212d;
-  --color-muted: #4d5f55;
+  --color-muted: #3b4a42;
   --color-brand: #0a6b3b;
   --color-brand-dark: #0a5630;
   --color-mist: #d3eadc; /* ตัวหนังสือรองบนพื้น brand */
+  --color-soft: #a5d1b7; /* แท่งกราฟของเดือนก่อน ๆ */
   --color-accent: #ffd45e; /* ทอง: ปุ่มหลักบนพื้น brand และเรื่องที่ยังค้าง */
+  /* สีประจำเรื่อง: เหลือง = เงินที่รอจ่าย, ส้ม = เงินออก, เทาน้ำเงิน = วันกรีด (เขียว brand = เงินเข้า) */
+  --color-amber: #ffc233;
+  --color-amber-wash: #ffefc2;
+  --color-out: #b9420c;
+  --color-out-wash: #fde9dd;
+  --color-slate: #3f5b6b;
   --color-good: #0a5630;
   --color-warn: #7a4e08;
   --color-warn-wash: #fbefd6;

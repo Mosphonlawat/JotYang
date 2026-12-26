@@ -1,5 +1,3 @@
-import { useId } from "react";
-
 export type Point = { label: string; value: number | null; text: string }; // value ว่าง = ไม่มีข้อมูล เส้นขาดช่วงตรงนั้น
 type XY = [x: number, y: number];
 
@@ -16,12 +14,10 @@ function pathOf(p: XY[]) {
   }, `M${p[0].join(" ")}`);
 }
 
-// กราฟเส้น วาดเสร็จจากเซิร์ฟเวอร์ มือถือไม่ต้องโหลดโค้ดกราฟ เส้นยืดตามความกว้างจอ แต่ตัวหนังสือขนาดเท่าเดิม
-// mark = จุดที่เน้น, area = ระบายใต้เส้นและให้แกนเริ่มที่ 0 (ใช้กับจำนวนเงิน)
-export function Curve({ points, mark, area, title }: { points: Point[]; mark: number; area?: boolean; title: string }) {
-  const id = useId();
+// กราฟเส้นของราคา ใช้เมื่อค่าใกล้กันจนแท่งดูสูงเท่ากันหมด (จำนวนเงินใช้ bars.tsx) วาดเสร็จจากเซิร์ฟเวอร์
+// เส้นยืดตามความกว้างจอ แต่ตัวหนังสือขนาดเท่าเดิม mark = จุดที่เน้น
+export function Curve({ points, mark, title }: { points: Point[]; mark: number; title: string }) {
   const values = points.flatMap((p) => p.value ?? []);
-  if (area) values.push(0);
   const bottom = Math.min(...values), range = Math.max(...values) - bottom;
   const xOf = (i: number) => ((i + 0.5) / points.length) * 100, yOf = (v: number) => (range ? 92 - ((v - bottom) / range) * 88 : 50);
   const runs: XY[][] = [];
@@ -35,18 +31,9 @@ export function Curve({ points, mark, area, title }: { points: Point[]; mark: nu
   return (
     <div role="img" aria-label={`${title}: ${points.filter((p) => p.value !== null).map((p) => `${p.label} ${p.text}`).join(", ")}`} className="@container pt-12">
       <div className="relative h-32 lg:h-48">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible stroke-brand" fill="none" strokeWidth="3" strokeLinecap="round">
-          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor="var(--color-brand)" stopOpacity="0.24" /><stop offset="1" stopColor="var(--color-brand)" stopOpacity="0" /></linearGradient>
-          {runs.map((run) => {
-            const line = pathOf(run);
-            return (
-              <g key={run[0][0]}>
-                {area && run.length > 1 && <path d={`${line}V${yOf(0)}H${run[0][0]}Z`} fill={`url(#${id})`} stroke="none" />}
-                {/* เดือนเดียวโดด ๆ วาดเป็นจุด */}
-                <path d={run.length > 1 ? line : `${line}h0`} strokeWidth={run.length > 1 ? 3 : 8} vectorEffect="non-scaling-stroke" />
-              </g>
-            );
-          })}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible stroke-brand" fill="none" strokeLinecap="round">
+          {/* เดือนเดียวโดด ๆ วาดเป็นจุด */}
+          {runs.map((run) => <path key={run[0][0]} d={run.length > 1 ? pathOf(run) : `${pathOf(run)}h0`} strokeWidth={run.length > 1 ? 3 : 8} vectorEffect="non-scaling-stroke" />)}
         </svg>
         {spot && (
           <>

@@ -6,6 +6,8 @@ import { Card, Field, PageHeader } from "@/components/ui";
 import { updateProfile } from "@/features/profile/actions";
 import { AvatarField } from "@/features/profile/avatar-field";
 import { getPassword, PasswordCard } from "@/features/profile/password-card";
+import { publicKey } from "@/features/push/crypto";
+import { PushSettings } from "@/features/push/push-card";
 import { requireRole } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "ข้อมูลส่วนตัว" };
@@ -13,6 +15,7 @@ export const metadata: Metadata = { title: "ข้อมูลส่วนตั
 export default async function ProfilePage() {
   const [profile, password] = await Promise.all([requireRole(), getPassword()]);
   const ready = "avatar" in profile; // ช่องใหม่มาจากไฟล์ SQL 009
+  const pushKey = publicKey();
 
   return (
     <AppShell profile={profile}>
@@ -36,7 +39,14 @@ export default async function ProfilePage() {
             )}
           </ActionForm>
         </Card>
-        <PasswordCard profile={profile} password={password} />
+        <div className="space-y-4">
+          {profile.role !== "admin" && (
+            <Card title="แจ้งเตือน">
+              {pushKey ? <PushSettings publicKey={pushKey} /> : <p className="text-muted">ยังเปิดใช้ไม่ได้ ให้ผู้ดูแลเว็บตั้งค่าตาม README หัวข้อ &quot;แจ้งเตือน&quot; ก่อน</p>}
+            </Card>
+          )}
+          <PasswordCard profile={profile} password={password} />
+        </div>
       </div>
       <p className="mt-6 text-sm text-muted">JotYang เวอร์ชัน {app.version}</p>
     </AppShell>

@@ -1,10 +1,11 @@
+import { HandCoins } from "lucide-react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { PhotoButton } from "@/components/photo-button";
 import { Badge, Card, Dotted, Empty, Figures, MonthPicker, PageHeader } from "@/components/ui";
 import { agreementLabel, payrollLabel, productLabel } from "@/config/labels";
 import { getFarm } from "@/features/admin/farm";
-import { Entries } from "@/features/expenses/entries";
+import { Entries, expenseIcon } from "@/features/expenses/entries";
 import { SlipList } from "@/features/slips/slip-list";
 import { SlipTable } from "@/features/slips/slip-table";
 import { agreementTerms, baht, dateList, monthInfo, num, thaiDate } from "@/lib/format";
@@ -68,10 +69,10 @@ export default async function FarmPage({ params, searchParams }: Props) {
           </ul>
         </Card>
         <Card title="รายรับอื่น">
-          {incomes.length ? <Entries sign="+" rows={incomes.map((i) => ({ key: i.id, date: i.received_on, title: i.source, detail: join(thaiDate(i.received_on), place(i.plot), i.note), amount: i.amount }))} /> : <Empty>เดือนนี้ไม่มีรายรับอื่น</Empty>}
+          {incomes.length ? <Entries side="in" rows={incomes.map((i) => ({ key: i.id, date: i.received_on, icon: HandCoins, title: i.source, detail: join(thaiDate(i.received_on), place(i.plot), i.note), amount: i.amount }))} /> : <Empty>เดือนนี้ไม่มีรายรับอื่น</Empty>}
         </Card>
         <Card title="รายจ่าย">
-          {expenses.length ? <Entries sign="-" rows={expenses.map((e) => ({ key: e.id, date: e.spent_on, title: e.category.name, detail: join(thaiDate(e.spent_on), place(e.plot), e.note), amount: e.amount }))} /> : <Empty>เดือนนี้ไม่มีรายจ่าย</Empty>}
+          {expenses.length ? <Entries side="out" rows={expenses.map((e) => ({ key: e.id, date: e.spent_on, icon: expenseIcon(e.category.name), title: e.category.name, detail: join(thaiDate(e.spent_on), place(e.plot), e.note), amount: e.amount }))} /> : <Empty>เดือนนี้ไม่มีรายจ่าย</Empty>}
         </Card>
         <Card title="ใส่ปุ๋ย">
           {!logs.length && <Empty>เดือนนี้ไม่มีการใส่ปุ๋ย</Empty>}

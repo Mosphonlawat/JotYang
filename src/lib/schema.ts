@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
 
-const LATEST = 13; // เลขไฟล์ล่าสุดใน supabase/migrations ตรงกับ schema_version() ในฐานข้อมูล
+const LATEST = 14; // เลขไฟล์ล่าสุดใน supabase/migrations ตรงกับ schema_version() ในฐานข้อมูล
 let done = false; // รันครบแล้วไม่ต้องถามซ้ำ
 
 // เลขไฟล์ SQL ที่ยังไม่ได้รัน ว่าง = ครบแล้ว

@@ -14,7 +14,7 @@ export function Sales({ sales }: { sales: Sale[] }) {
         { head: "ผลผลิต", wide: true, cell: (s) => productLabel[s.product] },
         { head: "กก.", right: true, cell: (s) => num(s.net_kg) },
         { head: "กิโลละ", right: true, cell: (s) => num(s.price_per_kg) },
-        { head: "เป็นเงิน", right: true, cell: (s) => amount(s.total_amount) },
+        { head: "เป็นเงิน", right: true, cell: (s) => <strong>{amount(s.total_amount)}</strong> },
       ]} />
       <ul className="space-y-3 lg:hidden">
         {sales.map((s) => (

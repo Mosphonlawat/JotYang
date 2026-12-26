@@ -1,7 +1,8 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "@/components/link";
 import { PageHeader, Stepper } from "@/components/ui";
 import { monthInfo, shortMonths, today, whole } from "@/lib/format";
+import type { Note } from "./summary";
 
 // สลับรายเดือนกับรายปี และเลื่อนไปช่วงก่อนหรือถัดไป (ไม่เกินเดือนหรือปีปัจจุบัน)
 export function ReportHeader({ year, month }: { year: number; month?: string }) {
@@ -27,8 +28,14 @@ export function ReportHeader({ year, month }: { year: number; month?: string }) 
   );
 }
 
+// เทียบกับช่วงก่อน ลูกศรขึ้นเมื่อบอกได้แล้วว่ามากกว่าหรือน้อยกว่า
+export function Versus({ note, className }: { note: Note; className: string }) {
+  const Icon = note.up ? TrendingUp : TrendingDown;
+  return <span className={`flex w-fit items-center gap-1.5 leading-snug ${className}`}>{note.up !== undefined && <Icon size={20} className="shrink-0" aria-hidden />}{note.text}</span>;
+}
+
 // ตัวเลขสำคัญที่สุดของหน้า ตัวเดียว note = เทียบกับช่วงก่อน
-export function Profit({ label, value, note, dark, className = "" }: { label: string; value: number; note: string | null; dark?: boolean; className?: string }) {
+export function Profit({ label, value, note, dark, className = "" }: { label: string; value: number; note?: Note | null; dark?: boolean; className?: string }) {
   const soft = dark ? "text-mist" : "text-muted", text = whole(value);
   return (
     <div className={className}>
@@ -36,7 +43,7 @@ export function Profit({ label, value, note, dark, className = "" }: { label: st
       <p className="flex flex-wrap items-baseline gap-x-2.5 leading-tight">
         <strong className={`${text.length > 9 ? "text-4xl" : "text-5xl"} leading-tight font-bold tabular-nums ${value < 0 && !dark ? "text-bad" : ""}`}>{text}</strong><span className={`text-xl ${soft}`}>บาท</span>
       </p>
-      {note && <p className="mt-2 inline-block rounded-2xl bg-wash px-3.5 py-1 text-sm leading-snug text-brand-dark">{note}</p>}
+      {note && <Versus note={note} className={`mt-2 rounded-2xl px-3.5 py-1 text-sm font-semibold ${note.up === false ? "bg-out-wash text-out" : "bg-wash text-brand-dark"}`} />}
     </div>
   );
 }

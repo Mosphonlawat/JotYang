@@ -1,4 +1,5 @@
 import { BarList } from "@/components/bar-list";
+import { Bars } from "@/components/bars";
 import { Curve } from "@/components/curve";
 import { Detail, Empty } from "@/components/ui";
 import { productLabel } from "@/config/labels";
@@ -23,12 +24,15 @@ export async function YearReport({ year }: { year: number }) {
   const until = open ? Number(now.slice(5, 7)) : 12; // ปีที่ยังไม่จบ เทียบกับปีก่อนถึงเดือนเดียวกัน
   const total = totals(rows), last = totals(lastRows.slice(0, until)), compare = hasMoney(last);
   const profit = { label: open ? "กำไรปีนี้" : `กำไรปี ${year + 543}`, value: total.profit, note: compare ? versus(total.profit, until < 12 ? "ปีก่อนช่วงเดียวกัน" : "ปีก่อน", last.profit, open) : null };
-  const table = [["รายรับ", total.income, last.income], ["หัก ค่าจ้าง", -total.wages, -last.wages], ["หัก รายจ่าย", -total.expense, -last.expense], ["กำไร", total.profit, last.profit]] as const;
+  const table = [["เงินเข้า", total.income, last.income], ["หัก ค่าจ้าง", -total.wages, -last.wages], ["หัก รายจ่าย", -total.expense, -last.expense], ["กำไร", total.profit, last.profit]] as const;
   const prices = priceByMonth(year, activity.sales), rounds = toRounds(year, activity.taps, activity.sales), categories = sumByCategory(activity.spent);
   const other = incomes.reduce((t, i) => t + Number(i.amount), 0);
   const best = active.reduce((b, r) => (Number(r.profit) > Number(b.profit) ? r : b), active[0]);
   const priceCurve = (p: (typeof prices)[number]) => (
-    <Curve points={p.prices.map((v, i) => ({ label: shortMonths[i], value: v, text: v === null ? "" : num(v, "บาท") }))} mark={p.best} title={`ราคา${productLabel[p.product]}เฉลี่ยต่อกิโล`} />
+    <>
+      <Curve points={p.prices.map((v, i) => ({ label: shortMonths[i], value: v, text: v === null ? "" : num(v, "บาท") }))} mark={p.best} title={`ราคา${productLabel[p.product]}เฉลี่ยต่อกิโล`} />
+      {p.prices.filter(Boolean).length === 1 && <p className="mt-2 text-sm text-muted">มีราคาเดือนเดียว{open && until < 12 && " เดือนหน้าขายอีกจะมีเส้นให้เทียบ"}</p>}
+    </>
   );
   const tapMonths = taps.byMonth.map((n, i) => ({ label: shortMonths[i], value: n, text: n ? `${n} วัน` : "-" })).slice(Math.max(taps.byMonth.findIndex((n) => n > 0), 0), until);
 
@@ -40,7 +44,7 @@ export async function YearReport({ year }: { year: number }) {
           <section className="lg:order-2">
             <h2 className="text-lg font-semibold">{prices[0].prices.filter(Boolean).length > 1 ? `ขายได้ราคาดีสุดเดือน${months[prices[0].best]}` : `ขายได้กิโลละ ${num(prices[0].average, "บาท")}`}</h2>
             <p className="text-sm text-muted">{productLabel[prices[0].product]} ราคาเฉลี่ยต่อกิโล{prices[0].product === "latex" && "เนื้อยางแห้ง"}</p>
-            {prices[0].prices.filter(Boolean).length > 1 && priceCurve(prices[0])}
+            {priceCurve(prices[0])}
           </section>
         )}
         <Panel href={`?year=${year - 1}`} label="ดูรายงานปีก่อน">
@@ -62,14 +66,14 @@ export async function YearReport({ year }: { year: number }) {
         {prices.slice(1).map((p) => <Detail key={p.product} title={`ราคา${productLabel[p.product]}`} side={`เฉลี่ย ${num(p.average, "บาท")}`}>{priceCurve(p)}</Detail>)}
         {best && (
           <Detail title="กำไรแต่ละเดือน" side={`${active.length} เดือน`}>
-            {active.length > 1 && <Curve area points={rows.map((r) => ({ label: shortMonths[r.month - 1], value: hasMoney(r) ? Number(r.profit) : null, text: whole(r.profit) }))} mark={best.month - 1} title="กำไรแต่ละเดือน" />}
+            <Bars title="กำไรแต่ละเดือน" bars={rows.map((r) => ({ label: shortMonths[r.month - 1], value: hasMoney(r) ? Number(r.profit) : null }))} mark={best.month - 1} />
             <table className="mt-4 w-full max-w-2xl text-right text-sm tabular-nums">
-              <thead className="text-muted"><tr className="border-b border-line"><th scope="col" className="py-2 text-left font-normal">เดือน</th><th scope="col" className="font-normal">รายรับ</th><th scope="col" className="font-normal">ค่าจ้างและรายจ่าย</th><th scope="col" className="font-normal">กำไร</th></tr></thead>
+              <thead className="text-muted"><tr className="border-b border-line"><th scope="col" className="py-2 text-left font-normal">เดือน</th><th scope="col" className="font-normal">เงินเข้า</th><th scope="col" className="font-normal">เงินออก</th><th scope="col" className="font-normal">กำไร</th></tr></thead>
               <tbody className="divide-y divide-line">
                 {active.map((r) => <tr key={r.month}><th scope="row" className="py-2 text-left font-normal">{shortMonths[r.month - 1]}</th><td>{amount(r.income)}</td><td>{amount(Number(r.wages) + Number(r.expense))}</td><td>{amount(r.profit)}</td></tr>)}
               </tbody>
             </table>
-            {other > 0 && <p className="mt-3 text-sm text-muted">รายรับรวมเงินอื่นนอกจากขายยาง {baht(other)}</p>}
+            {other > 0 && <p className="mt-3 text-sm text-muted">เงินเข้ารวมรายรับอื่นนอกจากขายยาง {baht(other)}</p>}
           </Detail>
         )}
         {categories.length > 0 && (

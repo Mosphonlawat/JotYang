@@ -40,6 +40,11 @@ export const thaiMonth = (month: string) => monthYear(`${month}-01`);
 export const dateList = (days: string[]) =>
   days.map((d, i) => (days[i + 1]?.slice(0, 7) === d.slice(0, 7) ? String(Number(d.slice(8))) : dayMonth(d))).join(", ");
 export const addDays = (d: string, n: number) => new Date(utc(d).getTime() + n * 86_400_000).toISOString().slice(0, 10);
+// วันนี้ พรุ่งนี้ เมื่อวาน นอกนั้นบอกวันที่
+export function dayName(d: string) {
+  const now = today();
+  return d === now ? "วันนี้" : d === addDays(now, 1) ? "พรุ่งนี้" : d === addDays(now, -1) ? "เมื่อวาน" : `วันที่ ${dayMonth(d)}`;
+}
 // วันเดิมของเดือนที่ n ข้างหน้า ถ้าเดือนนั้นไม่มีวันนั้นใช้วันสุดท้ายของเดือน (ตรงกับที่ฐานข้อมูลคิด)
 export function addMonths(d: string, n: number) {
   const [y, m, day] = d.split("-").map(Number);

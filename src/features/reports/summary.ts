@@ -111,20 +111,27 @@ export const totals = (months: MonthRow[]): Money => {
 // ไม่มีเงินเข้าออกเลย = ยังไม่ได้เริ่มจด หรือเป็นช่วงพักกรีด
 export const hasMoney = (m: Money) => Number(m.income) !== 0 || Number(m.wages) !== 0 || Number(m.expense) !== 0;
 
+export type Note = { text: string; up?: boolean }; // up = มากกว่าช่วงก่อน ไม่มีเลย = ยังบอกไม่ได้
+
 // ช่วงที่ยังไม่จบ (open) แล้วยอดยังน้อยกว่า บอกแค่ยอดของช่วงก่อน เพราะยังเพิ่มได้อีก
-export function versus(profit: number, name: string, before: number, open: boolean) {
+export function versus(profit: number, name: string, before: number, open: boolean): Note {
   const diff = Math.round(profit) - Math.round(before);
-  if (!diff) return `เท่ากับ${name}`;
-  if (diff < 0 && open) return `${name.trim()}${before < 0 ? "ขาดทุน" : "ได้"} ${whole(Math.abs(before))} บาท`;
-  return `${diff > 0 ? "มากกว่า" : "น้อยกว่า"}${name} ${whole(Math.abs(diff))} บาท`;
+  if (!diff) return { text: `เท่ากับ${name}` };
+  if (diff < 0 && open) return { text: `${name.trim()}${before < 0 ? "ขาดทุน" : "ได้"} ${whole(Math.abs(before))} บาท` };
+  return { text: `${diff > 0 ? "มากกว่า" : "น้อยกว่า"}${name} ${whole(Math.abs(diff))} บาท`, up: diff > 0 };
 }
 
+// ก่อนเดือนนี้ยังไม่เคยจดเลย (ดูย้อนถึงต้นปีก่อน)
+export const isFirstMonth = (month: number, year: MonthRow[], lastYear: MonthRow[]) =>
+  hasMoney(year[month - 1]) && ![...lastYear, ...year.slice(0, month - 1)].some(hasMoney);
+
 // กำไรของเดือน (1-12) เทียบเดือนเดียวกันของปีก่อน ถ้าปีก่อนยังไม่ได้จดเทียบเดือนก่อนแทน ไม่มีให้เทียบเลย = null
-export function monthVersus(month: number, year: MonthRow[], lastYear: MonthRow[], open: boolean) {
+export function monthVersus(month: number, year: MonthRow[], lastYear: MonthRow[], open: boolean): Note | null {
   const same = lastYear[month - 1], previous = month > 1 ? year[month - 2] : lastYear[11];
   const profit = Number(year[month - 1].profit);
   if (hasMoney(same)) return versus(profit, `\u00a0${shortMonths[month - 1]} ปีก่อน`, Number(same.profit), open);
-  return hasMoney(previous) ? versus(profit, "เดือนก่อน", Number(previous.profit), open) : null;
+  if (hasMoney(previous)) return versus(profit, "เดือนก่อน", Number(previous.profit), open);
+  return isFirstMonth(month, year, lastYear) ? { text: "เดือนแรกที่จด" } : null;
 }
 
 // ---------- ราคาขายเฉลี่ยต่อกิโล ----------

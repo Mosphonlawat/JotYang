@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { tellSlip } from "@/features/push/events";
 import { action, date, dbFail, done, optional, optionalId, optionalText, positive, rpc, saveRow, work, type ActionState } from "@/lib/action";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,10 +30,10 @@ export const saveSlip = action(schema, async ({ work: w, photo_path, ...slip }) 
   const row = { ...slip, ...w, ...(photo_path && { photo_path }) };
   const result = await saveRow("weigh_slips", row, "ใบเสร็จ", "แก้ไม่ได้ ใบเสร็จนี้ยืนยันหรือจ่ายค่าจ้างไปแล้ว");
   if (result.ok && old) await supabase.storage.from("slips").remove([old]);
-  return result;
+  return tellSlip(result, slip.id);
 });
 
-export const confirmSlip = async (_: ActionState, form: FormData) => rpc("confirm_slip", { p_slip: form.get("id") }, "ยืนยันแล้ว");
+export const confirmSlip = async (_: ActionState, form: FormData) => tellSlip(await rpc("confirm_slip", { p_slip: form.get("id") }, "ยืนยันแล้ว"), form.get("id"), true);
 
 export async function deleteSlip(_: ActionState, form: FormData): Promise<ActionState> {
   const supabase = await createClient();

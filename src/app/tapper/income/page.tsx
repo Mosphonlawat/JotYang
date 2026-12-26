@@ -66,7 +66,7 @@ export default async function IncomePage() {
             )}
           </section>
           <div className="grid grid-cols-2 gap-3.5">
-            <Tile href="/tapper/tapping" icon={CalendarDays} label="กรีดแล้ว" value={String(current.days)} unit="วัน" sub={`งดกรีด ${countDates(skipped)} วัน`} />
+            <Tile href="/tapper/tapping" icon={CalendarDays} tone="slate" label="กรีดแล้ว" value={String(current.days)} unit="วัน" sub={`งดกรีด ${countDates(skipped)} วัน`} />
             <Tile href="/tapper/slips" icon={Droplet} label="ได้ยาง" value={whole(current.kg)} unit="กก." sub={`ขาย ${current.sales} ครั้ง`} />
           </div>
           <p className="px-1 text-sm text-muted">ใบเสร็จนับเมื่อเจ้าของสวนยืนยันแล้ว</p>

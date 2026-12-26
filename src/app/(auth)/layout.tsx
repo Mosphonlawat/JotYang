@@ -1,4 +1,5 @@
 import { LogoMark, Wordmark } from "@/components/logo";
+import { PushForget } from "@/features/push/push-card";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </div>
       {children}
+      <PushForget />
     </main>
   );
 }
