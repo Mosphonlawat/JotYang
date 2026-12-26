@@ -67,7 +67,7 @@ export function DayEditor({ role, me, now, date, plot, entry, weather }: Props) 
     </div>
   );
   if (!plot.product) {
-    if (role === "tapper") return <p className="rounded-2xl bg-paper p-4">เจ้าของสวนยังไม่ได้เลือกประเภทยางของ{plot.name} จึงยังจดไม่ได้</p>;
+    if (role === "tapper") return <p className="rounded-2xl bg-paper p-4 wrap-anywhere">เจ้าของสวนยังไม่ได้เลือกประเภทยางของ{plot.name} จึงยังจดไม่ได้</p>;
     return (
       <div className="space-y-3">
         <p className="font-semibold">แปลงนี้ทำยางแบบไหน</p>
@@ -217,7 +217,7 @@ function crewOn(people: PlotPerson[], date: string, entry?: TappingDay) {
     .sort((a, b) => a.person.full_name.localeCompare(b.person.full_name, "th"));
 }
 
-const looks = { done: "bg-brand text-white", skip: "bg-ink text-white", good: "bg-good text-white", wait: "bg-[#ffd58a] text-[#4a2f00]" };
+const looks = { done: "bg-brand text-white", skip: "bg-ink text-white", good: "bg-good text-white", wait: "bg-accent text-ink" };
 
 type ChoiceProps = { on: boolean; busy?: boolean; disabled?: boolean; tall?: boolean; look?: keyof typeof looks; icon?: LucideIcon; onClick: () => void; children: React.ReactNode };
 

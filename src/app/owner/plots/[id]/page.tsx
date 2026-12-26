@@ -39,7 +39,7 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
           {agreements.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
               <div className="min-w-56 flex-1">
-                <p className="font-semibold">{a.tapper ? <>{a.tapper.full_name} <span className="font-normal text-muted">{a.tapper.phone}</span></> : `เบอร์ ${a.offer_phone}`}</p>
+                <p className="font-semibold wrap-anywhere">{a.tapper ? <>{a.tapper.full_name} <span className="font-normal text-muted">{a.tapper.phone}</span></> : `เบอร์ ${a.offer_phone}`}</p>
                 <p>{agreementTerms(a)}</p>
                 <p className="text-sm text-muted">เริ่ม {thaiDate(a.start_date)}{a.end_date && ` ถึง ${thaiDate(a.end_date)}`}</p>
               </div>

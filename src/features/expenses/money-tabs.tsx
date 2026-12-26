@@ -10,7 +10,7 @@ export function MoneyTabs({ start, income, expense }: { start: "income" | "expen
   const sides = [["income", income], ["expense", expense]] as const;
   return (
     <>
-      <div role="group" aria-label="เลือกรายรับหรือรายจ่าย" className="grid grid-cols-2 gap-1 rounded-3xl bg-white p-1.5 shadow-soft lg:hidden">
+      <div role="group" aria-label="เลือกรายรับหรือรายจ่าย" className="grid grid-cols-2 gap-1 card p-1.5 lg:hidden">
         {sides.map(([key, side]) => (
           <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}
             className={`min-h-14 rounded-[1.2rem] px-2 leading-snug ${tab === key ? "bg-brand text-white" : "text-muted"}`}>

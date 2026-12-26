@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Fragment } from "react";
 import Link from "@/components/link";
 import { monthInfo, thaiMonth } from "@/lib/format";
@@ -15,10 +16,13 @@ export function PageHeader({ title, detail, children }: { title: string; detail?
   );
 }
 
+// บรรทัดแรกของหน้าหลัก
+export const Greeting = ({ name }: { name: string }) => <h1 className="mb-3 truncate text-2xl leading-snug font-semibold lg:text-3xl">สวัสดี {name}</h1>;
+
 export function Card({ title, children, className = "" }: { title?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-3xl bg-white p-5 shadow-soft ${className}`}>
-      {title && <h2 className="mb-3 text-lg font-bold">{title}</h2>}
+    <section className={`card p-5 ${className}`}>
+      {title && <h2 className="mb-3 text-lg font-semibold">{title}</h2>}
       {children}
     </section>
   );
@@ -35,10 +39,10 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 const tones = {
-  good: "bg-[#e0f1e8] text-good",
-  warn: "bg-[#fbefd6] text-warn",
-  bad: "bg-[#fbe6e6] text-bad",
-  plain: "bg-wash text-brand-dark",
+  good: "bg-wash text-good",
+  warn: "bg-warn-wash text-warn",
+  bad: "bg-bad-wash text-bad",
+  plain: "bg-line text-ink",
 };
 
 export function Badge({ tone = "plain", children }: { tone?: keyof typeof tones; children: React.ReactNode }) {
@@ -46,12 +50,26 @@ export function Badge({ tone = "plain", children }: { tone?: keyof typeof tones;
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl bg-paper p-4 text-muted">{children}</p>;
+  return <p className="rounded-2xl bg-wash/60 p-4 text-muted">{children}</p>;
+}
+
+// หัวข้อที่กดแล้วกางรายละเอียดลงมา side = สรุปสั้น ๆ ด้านขวา
+export function Detail({ title, side, children, className = "" }: { title: string; side?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <details className={`border-b border-line last:border-0 ${className}`}>
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 leading-snug">
+        <span className="flex-1">{title}</span>
+        <span className="text-sm text-muted">{side}</span>
+        <ChevronDown size={20} className="shrink-0 text-muted in-[details[open]>summary]:rotate-180" aria-hidden />
+      </summary>
+      <div className="pt-1 pb-6">{children}</div>
+    </details>
+  );
 }
 
 // ข้อความที่คั่นด้วยจุด ขึ้นบรรทัดใหม่ได้เฉพาะหลังจุด ชื่อแปลงและชื่อคนจะได้ไม่ถูกตัดกลางคำ
 export function Dotted({ text }: { text: string }) {
-  return text.split(" · ").map((part, i, all) => <Fragment key={i}><span className="inline-block">{part}{i < all.length - 1 && " ·"}</span> </Fragment>);
+  return text.split(" · ").map((part, i, all) => <Fragment key={i}><span className="inline-block wrap-anywhere">{part}{i < all.length - 1 && " ·"}</span> </Fragment>);
 }
 
 export function Figures({ items }: { items: { label: string; value: string }[] }) {
@@ -68,23 +86,19 @@ export function Figures({ items }: { items: { label: string; value: string }[] }
   );
 }
 
-export function MonthPicker({ path, month, query = "" }: { path: string; month: string; query?: string }) {
-  const { prev, next } = monthInfo(month);
+// เลื่อนไปช่วงก่อนหรือถัดไป ไม่มี next = ถึงช่วงล่าสุดแล้ว
+export function Stepper({ unit, prev, next, children }: { unit: "เดือน" | "ปี"; prev: string; next?: string; children: React.ReactNode }) {
+  const arrow = "flex size-11 items-center justify-center rounded-full";
   return (
-    <nav className="flex items-center justify-between gap-1 max-lg:w-full" aria-label="เลือกเดือน">
-      <Link className="btn btn-plain px-4" href={`${path}?month=${prev}${query}`} aria-label="เดือนก่อน">‹</Link>
-      <span className="min-w-36 text-center font-semibold">{thaiMonth(month)}</span>
-      <Link className="btn btn-plain px-4" href={`${path}?month=${next}${query}`} aria-label="เดือนถัดไป">›</Link>
+    <nav className="flex items-center justify-between" aria-label={`เลือก${unit}`}>
+      <Link className={`${arrow} text-muted hover:bg-wash`} href={prev} aria-label={`${unit}ก่อน`}><ChevronLeft aria-hidden /></Link>
+      <span className="min-w-20 text-center">{children}</span>
+      {next ? <Link className={`${arrow} text-muted hover:bg-wash`} href={next} aria-label={`${unit}ถัดไป`}><ChevronRight aria-hidden /></Link> : <span className={`${arrow} text-line`}><ChevronRight aria-hidden /></span>}
     </nav>
   );
 }
 
-export function YearPicker({ year }: { year: number }) {
-  return (
-    <nav className="flex items-center justify-between gap-1 max-lg:w-full" aria-label="เลือกปี">
-      <Link className="btn btn-plain px-4" href={`?year=${year - 1}`} aria-label="ปีก่อน">‹</Link>
-      <span className="min-w-24 text-center font-semibold">ปี {year + 543}</span>
-      <Link className="btn btn-plain px-4" href={`?year=${year + 1}`} aria-label="ปีถัดไป">›</Link>
-    </nav>
-  );
+export function MonthPicker({ path, month, query = "" }: { path: string; month: string; query?: string }) {
+  const { prev, next } = monthInfo(month);
+  return <div className="max-lg:w-full"><Stepper unit="เดือน" prev={`${path}?month=${prev}${query}`} next={`${path}?month=${next}${query}`}>{thaiMonth(month)}</Stepper></div>;
 }

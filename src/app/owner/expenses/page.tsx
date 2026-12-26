@@ -99,7 +99,7 @@ export default async function MoneyPage({ searchParams }: Search) {
                 <Card title="รายจ่ายรวมตามหมวด">
                   <dl className="space-y-2">
                     {[...byCategory].sort((a, b) => b[1] - a[1]).map(([name, amount]) => (
-                      <div key={name} className="flex justify-between gap-3"><dt>{name}</dt><dd className="tabular-nums">{baht(amount)}</dd></div>
+                      <div key={name} className="flex justify-between gap-3"><dt className="min-w-0 wrap-anywhere">{name}</dt><dd className="tabular-nums">{baht(amount)}</dd></div>
                     ))}
                   </dl>
                 </Card>

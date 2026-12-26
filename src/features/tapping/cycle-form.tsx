@@ -11,7 +11,7 @@ export function CycleForm({ plotId, plotName, cycle, now }: { plotId: string; pl
   return (
     <Fold title={running ? "เปลี่ยนรอบกรีด" : "ตั้งรอบกรีด"}>
       <ActionForm action={setCycle} submit="ใช้รอบนี้" keep hidden={{ plot_id: plotId }}>
-        <p>ตั้งครั้งเดียว ระบบวางวันกรีดของ<strong className="inline-block">{plotName}</strong>ต่อให้เรื่อย ๆ คนกรีดเห็นตารางเดียวกัน</p>
+        <p>ตั้งครั้งเดียว ระบบวางวันกรีดของ<strong className="inline-block wrap-anywhere">{plotName}</strong>ต่อให้เรื่อย ๆ คนกรีดเห็นตารางเดียวกัน</p>
         <div className="grid grid-cols-2 gap-4">
           <Field label="กรีด (วัน)"><input className="field" type="number" inputMode="numeric" name="tap" min="1" max="30" defaultValue={cycle?.tap ?? 2} required /></Field>
           <Field label="เว้น (วัน)"><input className="field" type="number" inputMode="numeric" name="rest" min="0" max="30" defaultValue={cycle?.rest ?? 1} required /></Field>

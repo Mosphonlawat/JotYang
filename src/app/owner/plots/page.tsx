@@ -18,7 +18,7 @@ export default async function PlotsPage() {
       <ul className="grid gap-3 sm:grid-cols-2">
         {plots.map((p) => (
           <li key={p.id}>
-            <Link href={`/owner/plots/${p.id}`} className="block rounded-3xl bg-white p-5 shadow-soft hover:bg-wash">
+            <Link href={`/owner/plots/${p.id}`} className="card block p-5 hover:bg-wash">
               <span className="text-lg font-bold">{p.name}</span>
               <span className="block text-muted">
                 <Dotted text={[p.product && productLabel[p.product], num(p.area_rai, "ไร่"), p.planted_on && `อายุ ${treeAge(p.planted_on)} ปี`, p.tree_count && num(p.tree_count, "ต้น")].filter(Boolean).join(" · ")} />

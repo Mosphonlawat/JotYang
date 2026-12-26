@@ -37,7 +37,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
         ) : (
           <Card>
             {invite.farm_name && <p className="text-lg font-semibold wrap-anywhere text-brand-dark">{invite.farm_name}</p>}
-            <p className="text-2xl font-bold">{invite.plot_name}</p>
+            <p className="text-2xl font-bold wrap-anywhere">{invite.plot_name}</p>
             <p className="mb-5 wrap-anywhere whitespace-pre-line text-muted">{num(invite.area_rai, "ไร่")}{invite.address && ` · ${invite.address}`}</p>
             <dl className="mb-6 space-y-3 border-y border-line py-4">
               {[["เจ้าของสวน", invite.owner_name], ["เบอร์โทร", invite.owner_phone], ["ค่าจ้าง", rateTerms(invite.kind, invite.rate)], ["เริ่มงาน", thaiDate(invite.start_date)]].map(([label, value]) => (

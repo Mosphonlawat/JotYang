@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import app from "../../../package.json";
 import { ActionForm } from "@/components/action-form";
 import { AppShell } from "@/components/app-shell";
 import { Card, Field, PageHeader } from "@/components/ui";
@@ -37,6 +38,7 @@ export default async function ProfilePage() {
         </Card>
         <PasswordCard profile={profile} password={password} />
       </div>
+      <p className="mt-6 text-sm text-muted">JotYang เวอร์ชัน {app.version}</p>
     </AppShell>
   );
 }

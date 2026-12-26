@@ -10,7 +10,7 @@ const perDay = (r: Round) => (r.days ? num(Math.round((r.kg / r.days) * 100) / 1
 export function RoundList({ rounds }: { rounds: Round[] }) {
   return (
     <>
-      <DataTable flat rows={rounds} columns={[
+      <DataTable rows={rounds} columns={[
         { head: "วันที่ขาย", cell: (r) => <span className="whitespace-nowrap">{thaiDate(r.sold_on)}</span> },
         { head: "แปลง", cell: (r) => <strong>{r.plot_name}</strong> },
         { head: "ผลผลิต", cell: (r) => productLabel[r.product] },
@@ -27,7 +27,7 @@ export function RoundList({ rounds }: { rounds: Round[] }) {
               <span className="whitespace-nowrap tabular-nums"><Kg round={r} /></span>
             </p>
             <p className="flex justify-between gap-3 text-sm text-muted">
-              <span>{r.plot_name} · {productLabel[r.product]}</span>
+              <span className="min-w-0 wrap-anywhere">{r.plot_name} · {productLabel[r.product]}</span>
               <span className="whitespace-nowrap tabular-nums">{baht(r.amount)}</span>
             </p>
           </li>

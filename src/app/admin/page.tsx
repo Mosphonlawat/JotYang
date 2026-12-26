@@ -1,4 +1,3 @@
-import { HomeHero } from "@/components/home-hero";
 import { Card, Figures, PageHeader } from "@/components/ui";
 import { getLastBackup, getOverview } from "@/features/admin/queries";
 import { requireRole } from "@/lib/auth";
@@ -10,7 +9,6 @@ export default async function AdminHome() {
   const [o, backup] = await Promise.all([getOverview(), ready ? getLastBackup() : null]);
   return (
     <div className="space-y-4">
-      <HomeHero name={profile.full_name} />
       <PageHeader title="ภาพรวมระบบ" />
       <Card>
         <Figures items={[

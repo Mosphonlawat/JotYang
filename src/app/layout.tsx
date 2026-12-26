@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 // สีแถบของเบราว์เซอร์มือถือ ให้ต่อเนื่องกับ navbar
-export const viewport: Viewport = { themeColor: "#f5f6f8" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

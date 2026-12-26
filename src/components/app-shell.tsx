@@ -10,11 +10,10 @@ export async function AppShell({ profile, children }: { profile: Profile; childr
     <div className="lg:flex">
       <DesktopNav profile={profile} />
       <MobileTopBar profile={profile} />
-      {/* พื้นหน้าทับขอบแถบเมนู 2px ปิดรอยต่อไม่ให้สีเมนูเล็ดออกมา */}
-      <div className="min-w-0 flex-1 lg:relative lg:-ml-0.5 lg:bg-paper">
+      <div className="min-w-0 flex-1">
         <main className="mx-auto max-w-6xl px-4 pt-4 pb-32 lg:px-8 lg:py-8">
           {missing && (
-            <p role="alert" className="relative z-10 mb-8 rounded-2xl bg-[#fbefd6] p-4 text-warn lg:mb-4">
+            <p role="alert" className="relative z-10 mb-8 rounded-2xl bg-warn-wash p-4 text-warn lg:mb-4">
               ฐานข้อมูลยังไม่อัปเดต เปิด SQL Editor ของ Supabase แล้วรันไฟล์ <strong className="wrap-anywhere">{missing}</strong> ในโฟลเดอร์ supabase/migrations ก่อน ฟังก์ชันใหม่จึงจะใช้ได้
             </p>
           )}

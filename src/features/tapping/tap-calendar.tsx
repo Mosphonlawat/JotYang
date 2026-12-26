@@ -17,6 +17,7 @@ import { AcidMark, dayLook } from "./marks";
 const weekdays = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
 const wide = () => window.matchMedia("(min-width: 80rem)").matches; // จอคอมมีแผงด้านขวา ไม่ต้องเปิดหน้าต่าง
 
+type Weather = Record<string, Record<string, DayForecast>>; // พยากรณ์ของแต่ละแปลง
 type Props = {
   role: "owner" | "tapper";
   me: string;
@@ -25,7 +26,7 @@ type Props = {
   start: { date: string; plotId: string; open: boolean }; // วันและแปลงที่เลือกไว้ตอนเปิดหน้า open = มาจากลิงก์ที่ระบุวัน ให้เปิดหน้าต่างเลย
   entries: TappingDay[];
   plots: CalendarPlot[];
-  weather: Record<string, Record<string, DayForecast>>; // พยากรณ์ของแต่ละแปลง
+  weather: Promise<Weather>; // ขึ้นตามมาทีหลัง ปฏิทินไม่ต้องรอ
   children?: React.ReactNode;
 };
 
@@ -37,7 +38,14 @@ export function TapCalendar({ role, me, now, month, start, entries, plots, weath
   const sheet = useRef<HTMLDialogElement>(null);
   const plot = plots.find((p) => p.id === plotId) ?? plots[0];
   const list = entries.filter((e) => e.plot_id === plot.id);
-  const forecast = weather[plot.id] ?? {};
+  const [forecasts, setForecasts] = useState<Weather>({});
+  const forecast = forecasts[plot.id] ?? {};
+
+  useEffect(() => {
+    let here = true;
+    weather.then((w) => here && setForecasts(w));
+    return () => { here = false; };
+  }, [weather]);
 
   useEffect(() => {
     if (start.open && !wide()) sheet.current?.showModal();
@@ -65,7 +73,7 @@ export function TapCalendar({ role, me, now, month, start, entries, plots, weath
       })}
     </div>
   );
-  const plotName = <p><strong>{plot.name}</strong>{plot.product && <span className="text-muted"> {productLabel[plot.product]}</span>}</p>;
+  const plotName = <p className="wrap-anywhere"><strong>{plot.name}</strong>{plot.product && <span className="text-muted"> {productLabel[plot.product]}</span>}</p>;
   const editor = (
     <DayEditor key={`${date}:${plot.id}:${plot.product}`} role={role} me={me} now={now} date={date} plot={plot}
       entry={list.find((e) => e.tap_date === date)} weather={forecast[date]} />

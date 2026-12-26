@@ -1,8 +1,10 @@
 // ตัวจัดรูปแบบสร้างครั้งเดียวแล้วใช้ซ้ำ ถ้าสร้างใหม่ทุกครั้งที่แสดงตัวเลขหรือวันที่จะช้ากว่าราว 40 เท่า
-const money = new Intl.NumberFormat("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = new Intl.NumberFormat("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2, trailingZeroDisplay: "stripIfInteger" });
 const plain = new Intl.NumberFormat("th-TH", { maximumFractionDigits: 2 });
 // \u00a0 และ \u2060 คือช่องว่างกับจุดต่อที่ห้ามตัดบรรทัด หน่วยหรือเดือนจะได้ไม่ตกไปอยู่คนละบรรทัดกับตัวเลข
-export const baht = (n: number) => `${money.format(Number(n))}\u00a0บาท`;
+export const amount = (n: number) => money.format(Math.round(Number(n) * 100) / 100 + 0); // + 0 กัน "-0"
+export const baht = (n: number) => `${amount(n)}\u00a0บาท`;
+export const whole = (n: number) => plain.format(Math.round(Number(n)) + 0); // ตัวเลขใหญ่ในหน้าสรุป ไม่ต้องมีสตางค์
 export const num = (n: number, unit?: string) => plain.format(Number(n)) + (unit ? `\u00a0${unit.replace("/", "/\u2060")}` : "");
 
 const isoDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" });
@@ -23,11 +25,14 @@ const thai = (options: Intl.DateTimeFormatOptions) => {
   const formatter = new Intl.DateTimeFormat("th-TH", { timeZone: "UTC", ...options });
   return (d: string) => formatter.format(utc(d));
 };
-const whole = (format: (d: string) => string) => (d: string) => format(d).replaceAll(" ", "\u00a0");
-export const thaiDate = whole(thai({ day: "numeric", month: "short", year: "2-digit" }));
-export const dayMonth = whole(thai({ day: "numeric", month: "short" }));
+const oneLine = (format: (d: string) => string) => (d: string) => format(d).replaceAll(" ", "\u00a0");
+export const thaiDate = oneLine(thai({ day: "numeric", month: "short", year: "2-digit" }));
+export const dayMonth = oneLine(thai({ day: "numeric", month: "short" }));
 export const thaiLongDate = thai({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
-export const weekday = thai({ weekday: "short" });
+const weekdays = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+const shortWeekdays = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+export const weekday = (d: string) => weekdays[utc(d).getUTCDay()];
+export const shortWeekday = (d: string) => shortWeekdays[utc(d).getUTCDay()];
 const monthYear = thai({ month: "long", year: "numeric" });
 export const thaiMonth = (month: string) => monthYear(`${month}-01`);
 
@@ -42,6 +47,7 @@ export function addMonths(d: string, n: number) {
   return new Date(Date.UTC(y, m - 1 + n, Math.min(day, last))).toISOString().slice(0, 10);
 }
 
+export const months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
 export const shortMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 
 // ปีจากลิงก์ (?year=2026) ถ้าไม่ถูกต้องใช้ปีนี้

@@ -1,9 +1,11 @@
 // โลโก้ JotYang: ใบยางกับหยดน้ำยาง (ไอคอนแท็บเบราว์เซอร์อยู่ที่ src/app/icon.svg)
 const leaf = "M0 0C9.75 4.5 17.55 24.75 0 45C-17.55 24.75 -9.75 4.5 0 0Z";
+const leafColor = "#a5dbb9";
 
-export function LogoShapes({ leafColor = "#a9c8f5" }: { leafColor?: string }) {
+export function LogoMark({ size }: { size: number }) {
   return (
-    <>
+    <svg width={size} height={size} viewBox="0 0 96 96" className="shrink-0" aria-hidden>
+      <rect width="96" height="96" rx="25" className="fill-brand" />
       {[60, -60].map((angle) => (
         <g key={angle} transform={`translate(48 25) rotate(${angle})`}>
           <path d={leaf} fill={leafColor} />
@@ -12,16 +14,6 @@ export function LogoShapes({ leafColor = "#a9c8f5" }: { leafColor?: string }) {
       ))}
       <path d="M48 13V26" stroke={leafColor} strokeWidth="5" strokeLinecap="round" />
       <path d="M48 33C52.97 44.04 64.56 52.5 64.56 62.44A16.56 16.56 0 1 1 31.44 62.44C31.44 52.5 43.03 44.04 48 33Z" fill="#fff" />
-    </>
-  );
-}
-
-// tile = มีกรอบสีพื้นของตัวเอง ใช้บนพื้นขาว ถ้าไม่ใส่ให้วางบนพื้นสี brand
-export function LogoMark({ size, tile }: { size: number; tile?: boolean }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 96 96" className="shrink-0" aria-hidden>
-      {tile && <rect width="96" height="96" rx="25" className="fill-brand" />}
-      <LogoShapes />
     </svg>
   );
 }

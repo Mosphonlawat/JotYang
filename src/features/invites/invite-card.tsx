@@ -37,7 +37,7 @@ export async function InviteCard({ invite }: { invite: Invite }) {
             <ActionForm action={cancelInvite} submit="ยกเลิกโค้ด" tone="danger" className="" hidden={{ id: invite.id }} confirm="ยกเลิกโค้ดนี้? คนที่ยังไม่ได้เข้าร่วมจะใช้ไม่ได้อีก" />
           </div>
           {local && (
-            <p className="rounded-2xl bg-[#fbefd6] p-4 text-left text-sm text-warn">
+            <p className="rounded-2xl bg-warn-wash p-4 text-left text-sm text-warn">
               ตอนนี้เปิดเว็บผ่าน localhost มือถือเครื่องอื่นจะสแกนแล้วเปิดไม่ได้ ให้เปิดเว็บด้วยที่อยู่บรรทัด Network ใน Terminal (เช่น http://192.168.1.10:3000) แล้วใช้ QR จากหน้านั้น
             </p>
           )}

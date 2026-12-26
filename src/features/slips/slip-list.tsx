@@ -10,7 +10,7 @@ export function SlipList({ slips, role, edit }: { slips: SlipWithPhoto[]; role: 
   return (
     <ul className="space-y-3 lg:hidden">
       {slips.map((s) => (
-        <li key={s.id} className="flex flex-wrap items-start gap-4 rounded-3xl bg-white p-5 shadow-soft">
+        <li key={s.id} className="card flex flex-wrap items-start gap-4 p-5">
           <div className="min-w-60 flex-1 wrap-anywhere">
             <p className="flex flex-wrap items-center gap-2 font-semibold">
               {thaiDate(s.sold_on)} · {s.plot.name}

@@ -13,6 +13,6 @@ export function AcidMark({ done }: { done: boolean }) {
   return done ? (
     <FlaskConical size={17} strokeWidth={2.4} aria-hidden />
   ) : (
-    <span className="flex size-5.5 items-center justify-center rounded-full bg-[#ffd58a] text-[#6b4200]"><FlaskConicalOff size={15} strokeWidth={2.4} aria-hidden /></span>
+    <span className="flex size-5.5 items-center justify-center rounded-full bg-accent text-ink"><FlaskConicalOff size={15} strokeWidth={2.4} aria-hidden /></span>
   );
 }

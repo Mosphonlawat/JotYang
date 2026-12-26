@@ -24,7 +24,7 @@ export default async function HistoryPage({ searchParams }: Search) {
       <nav aria-label="เลือกประเภท" className="flex gap-2">
         {filters.map(([key, label]) => (
           <Link key={key} href={`/admin/history?month=${month}${key && `&show=${key}`}`} aria-current={key === action ? "page" : undefined}
-            className={`flex min-h-11 items-center rounded-full px-5 font-semibold ${key === action ? "bg-brand text-white" : "bg-white text-muted shadow-soft"}`}>{label}</Link>
+            className={`flex min-h-11 items-center rounded-full px-5 font-semibold ${key === action ? "bg-brand text-white" : "bg-tile text-muted"}`}>{label}</Link>
         ))}
       </nav>
       {!entries.length ? <Empty>เดือนนี้ยังไม่มีการแก้ไขหรือลบ</Empty> : <Card><HistoryList entries={entries} /></Card>}

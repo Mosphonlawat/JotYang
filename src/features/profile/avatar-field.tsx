@@ -22,7 +22,7 @@ export function AvatarField({ name, saved }: { name: string; saved: string | nul
 
   return (
     <div className="flex items-center gap-4">
-      <Avatar name={name} avatar={shown} className="size-20 text-3xl" />
+      <Avatar name={name} avatar={shown} className="size-20 rounded-3xl text-3xl" />
       <div>
         <div className="flex flex-wrap gap-2">
           <label className="btn btn-plain cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">

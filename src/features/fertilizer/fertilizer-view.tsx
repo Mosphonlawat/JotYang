@@ -2,7 +2,7 @@ import { ActionForm } from "@/components/action-form";
 import { DataTable } from "@/components/data-table";
 import { PhotoButton } from "@/components/photo-button";
 import { SheetButton } from "@/components/sheet-button";
-import { Card, Empty, Figures, Fold, PageHeader, YearPicker } from "@/components/ui";
+import { Card, Empty, Figures, Fold, PageHeader, Stepper } from "@/components/ui";
 import { getAgreements } from "@/features/agreements/queries";
 import { workPlots } from "@/features/agreements/work-select";
 import { getPlots } from "@/features/plots/queries";
@@ -44,7 +44,7 @@ export async function FertilizerView({ role, search }: { role: "owner" | "tapper
 
   return (
     <div className="space-y-4">
-      <PageHeader title="ใส่ปุ๋ย"><YearPicker year={year} /></PageHeader>
+      <PageHeader title="ใส่ปุ๋ย"><div className="max-lg:w-full"><Stepper unit="ปี" prev={`?year=${year - 1}`} next={`?year=${year + 1}`}>ปี {year + 543}</Stepper></div></PageHeader>
       <DueList role={role} due={due} />
       {!myPlots.length ? (
         <Empty>{isOwner ? "เพิ่มแปลงยางก่อนจดการใส่ปุ๋ย" : "ยังไม่มีแปลงที่รับผิดชอบ"}</Empty>
@@ -75,7 +75,7 @@ export async function FertilizerView({ role, search }: { role: "owner" | "tapper
           ]} />
           <ul className="space-y-3 lg:hidden">
             {logs.map((l) => (
-              <li key={l.id} className="space-y-3 rounded-3xl bg-white p-5 shadow-soft">
+              <li key={l.id} className="card space-y-3 p-5">
                 <div>
                   <p className="font-semibold">{thaiDate(l.applied_on)} · {l.plot.name}</p>
                   <p className="text-lg"><strong>{l.formula}</strong> {num(l.amount_kg, "กก.")}<span className="text-base text-muted">{perTree(l)}</span></p>

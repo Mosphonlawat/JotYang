@@ -1,4 +1,4 @@
-import { Banknote, BanknoteArrowDown, BanknoteArrowUp, CalendarDays, ChartColumn, HandCoins, History, House, QrCode, ReceiptText, Sprout, Tags, Trees, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
+import { Banknote, BanknoteArrowDown, BanknoteArrowUp, CalendarDays, ChartColumn, CloudSun, HandCoins, History, House, QrCode, ReceiptText, Sprout, Tags, Trees, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
 import type { Role } from "@/types";
 
 export type MenuItem = { href: string; label: string; short?: string; icon: LucideIcon }; // short = คำสั้นสำหรับแถบล่างของมือถือ
@@ -14,6 +14,7 @@ export const menus: Record<Role, { main: MenuItem[]; more: MenuItem[]; add?: Men
       { href: "/owner/payroll", label: "ค่าจ้าง", icon: Wallet },
     ],
     more: [
+      { href: "/owner/weather", label: "พยากรณ์อากาศ", icon: CloudSun },
       { href: "/owner/plots", label: "แปลงยาง", icon: Trees },
       { href: "/owner/fertilizer", label: "ใส่ปุ๋ย", icon: Sprout },
       { href: "/owner/invite", label: "เชิญคนกรีด", icon: UserPlus },
@@ -38,6 +39,7 @@ export const menus: Record<Role, { main: MenuItem[]; more: MenuItem[]; add?: Men
       { href: "/tapper/income", label: "รายได้", icon: Wallet },
     ],
     more: [
+      { href: "/tapper/weather", label: "พยากรณ์อากาศ", icon: CloudSun },
       { href: "/tapper/fertilizer", label: "ใส่ปุ๋ย", icon: Sprout },
       { href: "/tapper/join", label: "เข้าร่วมสวน", icon: QrCode },
     ],

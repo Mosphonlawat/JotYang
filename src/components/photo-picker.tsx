@@ -33,7 +33,7 @@ export function PhotoPicker({ photos, max, onChange }: { photos: Photo[]; max: n
           </span>
         ))}
         {photos.length < max && (
-          <label className="flex size-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-[#94a3b5] text-sm font-semibold text-brand-dark has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
+          <label className="flex size-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-edge text-sm font-semibold text-brand-dark has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
             <Camera size={24} aria-hidden />เพิ่มรูป
             <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ""; if (files.length) add(files); }} />
           </label>

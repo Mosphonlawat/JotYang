@@ -7,7 +7,7 @@ import { useState } from "react";
 export function Fold({ title, children, open = false }: { title: string; children: React.ReactNode; open?: boolean }) {
   const [initial] = useState(open);
   return (
-    <details open={initial} className="group rounded-3xl bg-white shadow-soft">
+    <details open={initial} className="group card">
       <summary className="flex min-h-15 cursor-pointer list-none items-center gap-2 px-5 font-semibold text-brand-dark">
         <span className="text-xl group-open:rotate-45" aria-hidden>+</span>
         {title}

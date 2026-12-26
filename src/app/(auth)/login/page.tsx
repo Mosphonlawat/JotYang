@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: Search) {
 
   return (
     <Card title="เข้าสู่ระบบ">
-      {problem && <p role="alert" className="mb-4 rounded-2xl bg-[#fbe6e6] p-4 text-bad">{problem}</p>}
+      {problem && <p role="alert" className="mb-4 rounded-2xl bg-bad-wash p-4 text-bad">{problem}</p>}
       {next && <p className="mb-4 rounded-2xl bg-wash p-4">มีคำเชิญให้ดูแลสวน เข้าสู่ระบบหรือสมัครเป็นคนกรีดก่อน แล้วจะพาไปดูรายละเอียด</p>}
       <ActionForm action={signIn} submit="เข้าสู่ระบบ" keep className="space-y-4 [&>button]:w-full" hidden={{ next }}>
         <Field label="เบอร์โทรหรืออีเมล"><input className="field" name="account" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required /></Field>

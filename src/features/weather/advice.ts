@@ -8,7 +8,8 @@ export type Level = "good" | "watch" | "stop";
 export type Outlook = { level: Level; mm: number; chance: number; peakHour: number };
 export type HourRain = { hour: number; mm: number; chance: number };
 
-export const adviceLabel: Record<Level, string> = { good: "กรีดได้", watch: "เสี่ยงฝน", stop: "ควรงดกรีด" };
+export const adviceLabel: Record<Level, string> = { good: "กรีดได้", watch: "เสี่ยงฝน", stop: "ควรงด" };
+export const adviceLine = ({ level, chance }: Outlook) => (level === "watch" ? `เสี่ยงฝน ${chance}%` : `${adviceLabel[level]} โอกาสฝน ${chance}%`);
 export const adviceTone = { good: "good", watch: "warn", stop: "bad" } as const;
 
 export function rateTapping(hours: HourRain[]): Outlook {
@@ -20,6 +21,10 @@ export function rateTapping(hours: HourRain[]): Outlook {
   return { level, mm, chance, peakHour: peak.hour };
 }
 
+// บรรทัดสั้นในรายการหลายวัน
+export const rainLine = ({ level, chance, peakHour }: Outlook) =>
+  chance < 10 ? "ไม่น่ามีฝน" : `โอกาสฝน ${chance}%${level === "good" ? "" : ` มากสุด${hourText(peakHour)}`}`;
+
 export function adviceReason({ level, mm, chance, peakHour }: Outlook) {
   if (level === "good") return chance < 10 ? "ไม่น่ามีฝนช่วงกรีด" : `โอกาสฝนช่วงกรีด ${chance}%`;
   const rain = `โอกาสฝน ${chance}%${mm > 0 ? ` รวม ${mm} มม.` : ""} มากสุด${hourText(peakHour)}`;
@@ -28,10 +33,10 @@ export function adviceReason({ level, mm, chance, peakHour }: Outlook) {
 
 function hourText(h: number) {
   if (h === 0) return "ตอนเที่ยงคืน";
-  if (h < 6) return `ตอนตี ${h}`;
-  if (h < 12) return `ตอน ${h} โมงเช้า`;
-  if (h < 19) return `ตอน ${h - 12} โมงเย็น`;
-  return `ตอน ${h - 18} ทุ่ม`;
+  if (h < 6) return `ตอนตี\u00a0${h}`;
+  if (h < 12) return `ตอน\u00a0${h}\u00a0โมงเช้า`;
+  if (h < 19) return `ตอน\u00a0${h - 12}\u00a0โมงเย็น`;
+  return `ตอน\u00a0${h - 18}\u00a0ทุ่ม`;
 }
 
 // รหัสสภาพอากาศมาตรฐาน WMO ที่ Open-Meteo ใช้

@@ -9,7 +9,7 @@ type Props = {
   submit: string;
   hidden?: Record<string, string | undefined>;
   confirm?: string; // ข้อความถามก่อนทำรายการ
-  tone?: "primary" | "plain" | "danger";
+  tone?: "primary" | "plain" | "danger" | "gold" | "ghost"; // gold, ghost = บนการ์ดพื้น brand
   keep?: boolean; // บันทึกแล้วไม่ล้างฟอร์ม
   stay?: boolean; // บันทึกแล้วไม่ปิดหน้าต่าง ใช้เมื่อต้องอ่านข้อความผลลัพธ์
   className?: string;

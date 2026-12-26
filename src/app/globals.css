@@ -2,22 +2,26 @@
 
 @theme {
   --font-sans: "Noto Sans Thai Variable", sans-serif;
-  /* ใหญ่กว่าค่าปกติของ Tailwind เล็กน้อย ให้อ่านบนมือถือกลางแจ้งได้ง่าย */
-  --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
+  /* ใหญ่กว่าค่าปกติของ Tailwind ให้อ่านบนมือถือกลางแจ้งได้ง่าย */
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
   --text-base: 1.0625rem;
-  --color-paper: #f5f6f8;
+  --color-paper: #fff;
+  --color-tile: #edf5f0; /* การ์ดและแถบเมนู */
+  --color-wash: #dcf0e3; /* เน้นเบา ๆ และตอนชี้เมาส์ */
+  --color-line: #cfdfd5;
+  --color-edge: #728c7e; /* ขอบช่องกรอก */
   --color-ink: #17212d;
-  --color-muted: #586a80;
-  --color-line: #e1e6ec;
-  --color-brand: #2458a6;
-  --color-brand-dark: #1c4685;
-  --color-wash: #e6eefa;
-  --color-accent: #bcd6f7; /* สีอ่อนที่วางบนพื้น brand */
-  --shadow-soft: 0 1px 2px rgb(23 33 45 / 0.05), 0 6px 20px rgb(23 33 45 / 0.06);
-  --color-good: #24694a;
-  --color-warn: #8a5a0b;
+  --color-muted: #4d5f55;
+  --color-brand: #0a6b3b;
+  --color-brand-dark: #0a5630;
+  --color-mist: #d3eadc; /* ตัวหนังสือรองบนพื้น brand */
+  --color-accent: #ffd45e; /* ทอง: ปุ่มหลักบนพื้น brand และเรื่องที่ยังค้าง */
+  --color-good: #0a5630;
+  --color-warn: #7a4e08;
+  --color-warn-wash: #fbefd6;
   --color-bad: #a83232;
+  --color-bad-wash: #fbe6e6;
 }
 
 /* หน้าต่างเตี้ย เช่นโน้ตบุ๊ก 1366x768: ย่อแถบซ้ายให้เห็นเมนูครบโดยไม่ต้องเลื่อน */
@@ -31,10 +35,14 @@ body {
   text-wrap: pretty; /* ไม่เหลือคำเดียวในบรรทัดสุดท้าย */
 }
 
-/* หัวข้อที่ยาวเกินบรรทัด แบ่งสองบรรทัดให้ยาวใกล้กัน ชื่อแปลงจะได้ไม่ถูกตัดกลางคำ */
 @layer base {
+  /* หัวข้อที่ยาวเกินบรรทัด แบ่งสองบรรทัดให้ยาวใกล้กัน ชื่อแปลงจะได้ไม่ถูกตัดกลางคำ */
   h1, h2 {
     text-wrap: balance;
+  }
+  /* ชื่อยาวหรือแถบเลื่อนข้างในไม่ดันช่องให้กว้างเกินจอ */
+  .grid > * {
+    min-width: 0;
   }
 }
 
@@ -43,17 +51,40 @@ body {
   outline-offset: 2px;
 }
 
-/* แถบเมนูพื้นสี brand: กรอบโฟกัสสีเดิมจะมองไม่เห็น */
+/* การ์ดพื้นสี brand: กรอบโฟกัสสีเดิมจะมองไม่เห็น */
 .on-brand :focus-visible {
   outline-color: white;
 }
-.on-brand dialog :focus-visible {
-  outline-color: var(--color-brand);
+.on-brand [role="status"] p {
+  color: white;
+}
+
+/* ปุ่มท้ายฟอร์ม ยังไม่มีข้อความผลลัพธ์ไม่ต้องเว้นที่ด้านล่าง */
+form > .btn:has(+ [role="status"]:empty) {
+  margin-bottom: 0;
 }
 
 @layer components {
+  .card {
+    @apply rounded-3xl bg-tile;
+  }
+  /* มุมขวาบนของการ์ด (relative) เว้าเข้าไป วางไอคอนหรือปุ่มกลมไว้ในช่องนั้น เลยขอบการ์ดออกไป 2px ไม่ให้เหลือเส้นบาง ๆ ตอนซูม */
+  .notch {
+    @apply absolute -top-0.5 -right-0.5 rounded-bl-[1.6rem] bg-paper pt-0.5 pr-0.5;
+    &::before,
+    &::after {
+      @apply absolute content-[''];
+      background: radial-gradient(circle at 0 100%, transparent 1.47rem, var(--color-paper) 1.5rem);
+    }
+    &::before {
+      @apply top-0 right-full -mr-px h-6.5 w-6.25;
+    }
+    &::after {
+      @apply top-full right-0 -mt-px h-6.25 w-6.5;
+    }
+  }
   .field {
-    @apply min-h-12 w-full rounded-2xl border border-[#94a3b5] bg-white px-4 text-base;
+    @apply min-h-12 w-full rounded-2xl border border-edge bg-white px-4 text-base;
   }
   .btn {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold disabled:opacity-60;
@@ -65,14 +96,22 @@ body {
     @apply border border-line bg-white text-ink hover:bg-wash;
   }
   .btn-danger {
-    @apply border border-line bg-white text-bad hover:bg-red-50;
+    @apply border border-line bg-white text-bad hover:bg-bad-wash;
+  }
+  /* สองปุ่มบนการ์ดพื้น brand */
+  .btn-gold {
+    @apply bg-accent text-ink hover:bg-white;
+  }
+  .btn-ghost {
+    @apply bg-brand text-white inset-ring-[1.5px] inset-ring-white hover:bg-brand-dark;
   }
   /* ปุ่มเล็กในตารางและรายการ */
   .compact > .btn {
     @apply min-h-9 px-3.5 text-sm;
   }
-  /* หน้าต่าง: มือถือเลื่อนขึ้นจากขอบล่าง คอมอยู่กลางจอ */
+  /* หน้าต่าง: มือถือเลื่อนขึ้นจากขอบล่าง คอมอยู่กลางจอ พื้นขาว ช่องข้างในจึงใช้สีการ์ดแทนสีพื้นหน้า */
   .sheet {
+    --color-paper: var(--color-tile);
     @apply mt-auto mb-0 max-h-[88dvh] w-full max-w-none overflow-y-auto rounded-t-[1.9rem] bg-white p-0 text-ink backdrop:bg-ink/50 md:m-auto md:max-w-lg md:rounded-3xl;
   }
   .rail {

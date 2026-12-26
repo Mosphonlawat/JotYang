@@ -1,31 +1,27 @@
-import { BellRing, Check, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { Fragment } from "react";
 import { ActionForm } from "@/components/action-form";
 import Link from "@/components/link";
 import { Card } from "@/components/ui";
-import { productLabel, skipReasonLabel } from "@/config/labels";
+import { skipReasonLabel } from "@/config/labels";
 import { DayOutlook } from "@/features/weather/day-outlook";
-import type { PlotForecast } from "@/features/weather/forecast";
-import { addDays, dayMonth, today } from "@/lib/format";
+import { hasLocation, nextTapDate, type PlotForecast } from "@/features/weather/forecast";
+import { addDays, dayMonth, today, weekday } from "@/lib/format";
 import type { Plot, TappingDay } from "@/types";
 import { recordTapping, skipFromHome } from "./actions";
 import { cycleOf } from "./cycle";
 
 type Props = { role: "owner" | "tapper"; plots: Plot[]; days: TappingDay[]; forecasts: Promise<PlotForecast[]> };
 
+const tap = (name: string) => (name.startsWith("แปลง") ? `กรีด${name}` : `กรีด ${name}`);
+
 // การ์ดแรกของหน้าหลัก: วันนี้ต้องกรีดแปลงไหน กดจดได้ทันที
 export function TapToday({ role, plots, days, forecasts }: Props) {
   const now = today();
   const list = days.filter((d) => d.tap_date === now);
-  const todo = list.filter((d) => d.status === "planned");
+  const todo = list.filter((d) => d.status === "planned"), recorded = list.filter((d) => d.status !== "planned");
   const coming = days.filter((d) => d.tap_date > now && d.status === "planned");
   const next = coming.filter((d) => d.tap_date === coming[0].tap_date);
-  const dayLink = (d: TappingDay) => `/${role}/tapping?month=${d.tap_date.slice(0, 7)}&day=${d.tap_date}&plot=${d.plot_id}`;
-  const nextLine = next.length > 0 && (
-    <p>
-      กรีดครั้งต่อไป <strong>{next[0].tap_date === addDays(now, 1) ? "พรุ่งนี้" : dayMonth(next[0].tap_date)}</strong>{" "}
-      {next.map((d, i) => <span key={d.plot_id}><span className="inline-block">{d.plot.name}</span>{i < next.length - 1 && ", "}</span>)}
-    </p>
-  );
 
   if (!list.length && !next.length) {
     if (plots.some(cycleOf)) return null; // มีรอบแล้วแต่ช่วงนี้หยุดกรีด
@@ -41,47 +37,65 @@ export function TapToday({ role, plots, days, forecasts }: Props) {
     );
   }
 
+  const title = todo.length === 1 ? tap(todo[0].plot.name) : todo.length ? `กรีด ${todo.length} แปลง`
+    : list.some((d) => d.status === "done") ? "จดครบแล้ว" : list.length ? "งดกรีด" : "ไม่ต้องกรีด";
+  const dayLink = (d: TappingDay) => `/${role}/tapping?month=${d.tap_date.slice(0, 7)}&day=${d.tap_date}&plot=${d.plot_id}`;
+  const plotOf = (d: TappingDay) => plots.find((p) => p.id === d.plot_id);
+  const showRain = (d: TappingDay) => nextTapDate() === now && hasLocation(plotOf(d) ?? plots[0]); // เลยช่วงกรีดของวันนี้แล้วไม่ต้องบอกฝน
+
   return (
-    <Card>
-      <div className="flex items-center gap-3">
-        <span className={`flex size-12 shrink-0 items-center justify-center rounded-full ${todo.length ? "bg-brand text-white" : "bg-wash text-brand"}`}>
-          {todo.length || !list.length ? <BellRing size={24} aria-hidden /> : <Check size={26} strokeWidth={2.6} aria-hidden />}
-        </span>
-        <h2 className="text-xl leading-snug font-bold">
-          {todo.length === 1 ? `วันนี้ต้องกรีด ${todo[0].plot.name}` : todo.length ? `วันนี้ต้องกรีด ${todo.length} แปลง` : list.some((d) => d.status === "done") ? "วันนี้จดครบแล้ว" : list.length ? "วันนี้งดกรีด" : "วันนี้ไม่ต้องกรีด"}
-        </h2>
-      </div>
-      {list.length > 0 && (
-        <ul className="mt-3 divide-y divide-line border-t border-line">
-          {list.map((d) => {
-            const plot = plots.find((p) => p.id === d.plot_id);
-            return (
-              <li key={d.plot_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 py-3.5">
-                <span className="min-w-36 flex-1 leading-snug">
-                  <span className="block text-lg font-bold">{d.plot.name}</span>
-                  <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
-                    {plot?.product && productLabel[plot.product]}
-                    {d.status === "planned" && <DayOutlook forecasts={forecasts} date={now} plotIds={[d.plot_id]} words className="flex items-center gap-1" />}
-                  </span>
-                </span>
-                {d.status === "planned" && !plot?.product ? (
-                  role === "owner" ? <Link className="btn btn-primary" href={dayLink(d)}>เลือกประเภทยางก่อนจด</Link> : <span className="text-sm text-muted">รอเจ้าของเลือกประเภทยาง</span>
-                ) : d.status === "planned" ? (
-                  <span className="flex flex-wrap items-start gap-2">
-                    <ActionForm action={recordTapping} submit="กรีดแล้ว" className="space-y-2" hidden={{ plot_id: d.plot_id, date: now, status: "done" }} />
-                    <ActionForm action={skipFromHome} submit="งดกรีด" tone="plain" className="space-y-2" hidden={{ plot_id: d.plot_id, date: now, status: "skipped" }} />
-                  </span>
-                ) : (
-                  <Link href={dayLink(d)} className="flex min-h-11 items-center gap-1 font-semibold text-brand-dark">
+    <section className="card on-brand relative overflow-hidden bg-brand p-5.5 text-white">
+      <RubberTree />
+      <div className="relative">
+        {/* สูงพอให้เห็นถ้วยรับน้ำยางเหนือปุ่ม */}
+        <div className="min-h-29 pr-24">
+          <p className="text-mist">วันนี้ {weekday(now)} {dayMonth(now)}</p>
+          <h2 className="mt-1 text-3xl leading-snug font-bold wrap-anywhere">{title}</h2>
+          {todo.length === 1 && showRain(todo[0]) && <DayOutlook forecasts={forecasts} date={now} plotIds={[todo[0].plot_id]} />}
+        </div>
+        {todo.map((d) => (
+          <div key={d.plot_id} className={todo.length > 1 ? "mt-4 border-t border-white/20 pt-3" : ""}>
+            {todo.length > 1 && <><p className="text-lg leading-snug font-semibold wrap-anywhere">{d.plot.name}</p>{showRain(d) && <DayOutlook forecasts={forecasts} date={now} plotIds={[d.plot_id]} />}</>}
+            {plotOf(d)?.product ? (
+              <div className="mt-4 grid grid-cols-2 items-start gap-2.5 *:space-y-2 [&_button]:min-h-14 [&_button]:w-full [&_button]:text-lg">
+                <ActionForm action={recordTapping} submit="กรีดแล้ว" tone="gold" hidden={{ plot_id: d.plot_id, date: now, status: "done" }} />
+                <ActionForm action={skipFromHome} submit="งดกรีด" tone="ghost" hidden={{ plot_id: d.plot_id, date: now, status: "skipped" }} />
+              </div>
+            ) : role === "owner" ? <Link className="btn btn-gold mt-3" href={dayLink(d)}>เลือกประเภทยางก่อนจด</Link> : <p className="mt-2 text-mist">รอเจ้าของเลือกประเภทยาง</p>}
+          </div>
+        ))}
+        {recorded.length > 0 && (
+          <ul className="mt-4 divide-y divide-white/20 border-t border-white/20">
+            {recorded.map((d) => (
+              <li key={d.plot_id}>
+                <Link href={dayLink(d)} className="flex min-h-13 items-center gap-3 leading-snug">
+                  <span className="min-w-0 flex-1 wrap-anywhere">{d.plot.name}</span>
+                  <span className="flex shrink-0 items-center gap-1 font-semibold">
                     {d.status === "done" ? "กรีดแล้ว" : `งดกรีด${d.skip_reason ? ` (${skipReasonLabel[d.skip_reason]})` : ""}`}<ChevronRight size={20} aria-hidden />
-                  </Link>
-                )}
+                  </span>
+                </Link>
               </li>
-            );
-          })}
-        </ul>
-      )}
-      {nextLine && <div className={list.length ? "border-t border-line pt-3" : "mt-3"}>{nextLine}</div>}
-    </Card>
+            ))}
+          </ul>
+        )}
+        {!todo.length && next.length > 0 && (
+          <p className={list.length ? "border-t border-white/20 pt-3" : "mt-3"}>
+            กรีดครั้งต่อไป <strong>{next[0].tap_date === addDays(now, 1) ? "พรุ่งนี้" : dayMonth(next[0].tap_date)}</strong>
+            {next.map((d, i) => <Fragment key={d.plot_id}> <span className="inline-block">{d.plot.name}{i < next.length - 1 && ","}</span></Fragment>)}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }
+
+// ลำต้นยาง รอยกรีด และถ้วยรับน้ำยาง (ไม่มี viewBox ลำต้นจึงยาวตามความสูงการ์ด)
+const RubberTree = () => (
+  <svg className="absolute top-0 right-3.5 h-full w-24" aria-hidden>
+    <rect x="22" width="50" height="100%" fill="#0d7d46" />
+    <path d="M27 44 65 64M27 54 65 74M27 64 65 84" stroke="#064626" strokeWidth="3.5" strokeLinecap="round" />
+    <path d="M65 84v26" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+    <path d="M50 124h30l-4 20a5 5 0 0 1-5 4H59a5 5 0 0 1-5-4z" className="fill-accent" />
+    <ellipse cx="65" cy="124" rx="15" ry="4.5" fill="#fff" />
+  </svg>
+);
